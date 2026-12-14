@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Impact – Staff demo (made-up data)</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#E9E6DE;color:#26231D;display:flex;flex-direction:column}
+.bar{background:#fff;border-bottom:1px solid #D8D3C6;padding:8px 12px;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who b{font-size:15px;white-space:nowrap}
+.pill{background:#ECECCB;color:#3E3E06;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.out{font-size:13px;color:#4F4A3E}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp > span{font-size:11.5px;color:#6D675A;text-transform:uppercase;letter-spacing:.5px}
+.seg{display:inline-flex;border:1px solid #CFC9BB;border-radius:8px;overflow:hidden;background:#fff;flex-wrap:wrap;max-width:100%}
+.seg button{border:0;border-right:1px solid #CFC9BB;background:#fff;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:#4F4A3E;min-height:34px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#6F4E37;color:#fff;font-weight:600}
+.cur{font-size:12.5px;color:#6D675A;flex:1 1 200px}
+.stage{flex:1;min-height:0;display:flex;padding:10px 12px;justify-content:center;overflow:auto}
+.pane{display:flex;flex-direction:column;min-width:0;flex:1 1 0;align-items:center}
+.pane.one{flex:0 1 auto}
+.pane iframe{border:1px solid #BDB6A4;background:#fff;border-radius:6px;height:100%;width:100%;min-height:380px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.none{flex:1;width:100%;min-height:380px;border:1px dashed #BDB6A4;border-radius:6px;background:#F6F3EC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;color:#6D675A}
+.none b{color:#26231D;font-size:16px}
+.none button{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 14px;border:1px solid #6E6E0E;background:#6E6E0E;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="who"><b>Project Impact</b><span class="pill" id="role">Group home staff</span><a class="out" href="index.html">Sign out</a></div>
+  <div class="grp"><span>Layout</span>
+    <div class="seg" id="lay"><button data-v="a">Layout A</button><button data-v="b">Layout B</button><button data-v="c">Layout C</button></div>
+  </div>
+  <div class="grp"><span>Width</span>
+    <div class="seg" id="wid"><button data-v="fit" class="on">Full</button><button data-v="820">Tablet</button><button data-v="390">Phone</button></div>
+  </div>
+  <div class="cur" id="cur"></div>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+(function(){
+  try{ localStorage.setItem('pi-help-seen-v1','1'); }catch(e){}
+  var ROLES={staff:'Group home staff',case:'Case manager',leader:'Leader'};
+  var role=location.hash.replace('#','').split('?')[0]; if(!ROLES[role]) role='staff';
+  var SCR={home:'Home',youths:'Youths list',summary:"Kid's file: Summary",timeline:"Kid's file: Timeline",face:"Kid's file: Face sheet",profile:"Kid's file: Profile",contact:"Kid's file: Contact info",family:"Kid's file: Family",household:"Kid's file: Household",placement:"Kid's file: Placement",episodes:"Kid's file: Stays",enroll:"Kid's file: Programs",health:"Kid's file: Health",kmeds:"Kid's file: Medications",plan:"Kid's file: Plan",casenotes:"Kid's file: Case notes",assess:"Kid's file: Assessment",kincidents:"Kid's file: Incidents",sched:"Kid's file: Schedule",school:"Kid's file: School",funding:"Kid's file: Funding",account:"Kid's file: Account",docs:"Kid's file: Documents",note:'Progress note',beds:'Bed board',meds:'Med pass',schedule:'My schedule (week)',todo:'Notes to complete',memos:'My memos',housenotes:'Shift and house notes',incidents:'Incidents',census:'Daily census',families:'Families (staff)',phone:'Staff phone view',portal:'Family portal',eligibility:'Eligibility',services:'Services',cpay:'Client Payments',remit:'Remittances',claims:'Claims',audit:'Audit Search',ccd:'CCD Export',statereport:'State Reporting',config:'Configuration'};
+  var ROUTE_A={household:'#household',placement:'#placement',episodes:'#episodes',enroll:'#enroll',health:'#health',funding:'#funding',account:'#account',sched:'#sched',school:'#school',plan:'#plan',home:'#home',timeline:'#timeline',face:'#face',beds:'#beds',meds:'#meds',note:'#note',families:'#families',portal:'#portal',profile:'#profile',family:'#family',contact:'#contact',docs:'#docs',eligibility:'#eligibility',services:'#services',cpay:'#cpay',remit:'#remit',claims:'#claims',audit:'#audit',ccd:'#ccd',statereport:'#statereport',config:'#config'};
+  var A_BACK={}; Object.keys(ROUTE_A).forEach(function(k){A_BACK[ROUTE_A[k].slice(1)]=k;});
+  var st={lay:'a',scr:'home',wid:'fit'};
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  $('#role').textContent=ROLES[role];
+
+  function src(v){
+    if(st.scr==='portal') return 'a.html?b=1300#portal';
+    if(v==='a'){ var r=ROUTE_A[st.scr]; return r?'a.html?b=1300'+r:''; }
+    return v+'.html?b=1300#'+st.scr;
+  }
+  function none(v){
+    return '<div class="none"><b>Not built yet in Layout '+v.toUpperCase()+'</b><span>Layout '+v.toUpperCase()+' does not have "'+SCR[st.scr]+'" yet. Pick another layout to see it.</span></div>';
+  }
+  function draw(){
+    var v=st.lay, u=src(v), fixed=st.wid!=='fit';
+    $('#stage').innerHTML='<div class="pane'+(fixed?' one':'')+'"'+(fixed?' style="width:'+st.wid+'px"':'')+'>'+(u?'<iframe title="Layout '+v.toUpperCase()+'" src="'+u+'"></iframe>':none(v))+'</div>';
+    $$('#lay button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+    label();
+  }
+  function label(){ $('#cur').textContent='You are on: '+SCR[st.scr]+'. Switch layouts and you stay on this screen.'+(role!=='staff'?' (Layouts show the group home staff screens for now.)':''); }
+  $('#lay').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.lay=b.dataset.v;draw();});
+  $('#wid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.wid=b.dataset.v;$$('#wid button').forEach(function(x){x.classList.toggle('on',x===b)});draw();});
+
+  /* follow the screen the person clicks to inside the layout, so the next layout opens on the same screen */
+  setInterval(function(){
+    var f=$('#stage iframe'); if(!f) return; var h='';
+    try{ h=(f.contentWindow.location.hash||'').replace('#','').split('?')[0]; }catch(e){ return; }
+    var id=st.lay==='a'?A_BACK[h]:(SCR[h]?h:null);
+    if(id&&id!==st.scr){ st.scr=id; label(); }
+  },400);
+  addEventListener('hashchange',function(){ location.reload(); });
+  draw();
+})();
+</script>
+</body>
+</html>

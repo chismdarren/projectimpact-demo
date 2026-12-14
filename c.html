@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Impact – Layout C (draft, made-up data)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:var(--fs,14px)/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+h2,h3,h4{margin:0}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px}
+svg.ic.big{width:40px;height:40px;color:var(--olive)}
+svg.ic.rot{transform:rotate(-90deg);transition:transform .15s}
+.closed svg.ic.rot{transform:rotate(180deg)}
+.mute{color:var(--mute)}
+.sm{font-size:.9em}
+.sp{flex:1 1 0}
+.lead{font-weight:600;margin:0 0 10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:var(--br);padding:7px 13px;font-weight:600;font-size:.93em;white-space:nowrap;max-width:100%}
+.btn:hover{background:var(--hov)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 9px;font-size:.85em}
+.btn.ic{padding:6px 8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;font-weight:600;font-size:inherit}
+.lnk.on{text-decoration:none;color:var(--ink)}
+.klink{font-weight:600;color:var(--link);white-space:nowrap}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.rowbtns.end{justify-content:flex-end}
+
+/* chips */
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.82em;font-weight:600;background:#EEE9DC;color:#4F4A3E;white-space:nowrap}
+.chip.ok{background:#E3EED8;color:#355A1F}
+.chip.warn{background:#FBE9D3;color:#8A4C0B}
+.chip.bad{background:#F6DCD9;color:#8C2A23}
+.chip.due{background:#DCE8F2;color:#244C6C}
+.chip.mute{background:#EEE9DC;color:#5C5649}
+.cnt{font-style:normal;background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:.78em;font-weight:700;margin-left:6px}
+.ctag{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sub{display:block;color:var(--mute);font-size:.82em}
+.due{font-weight:700;color:var(--bad)}
+.inh{display:inline-flex;align-items:center;gap:5px;font-size:.9em;white-space:nowrap}
+.inh.in{color:var(--ok)}
+.inh.out{color:var(--warn)}
+.hint{display:flex;gap:8px;align-items:flex-start;background:var(--note);border-radius:var(--br);padding:8px 11px;margin:0 0 12px;font-size:.92em;color:#4F4A3E}
+
+/* tables */
+.tw{max-width:100%;overflow-x:auto;container-type:inline-size}
+.tbl{width:100%;border-collapse:collapse;font-size:.93em}
+.tbl th{text-align:left;font-size:.82em;text-transform:uppercase;letter-spacing:.3px;color:var(--mute);padding:7px 8px;border-bottom:2px solid var(--line);background:var(--th)}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word;hyphens:manual}
+.tbl tr.unread td{background:#FFFDF3}
+.tbl tr.empty td{color:var(--mute);text-align:center;padding:14px}
+.sortb{background:none;border:0;padding:0;font:inherit;color:var(--link);text-transform:uppercase;font-weight:700;letter-spacing:.3px;text-align:left}
+.tbw{margin:0 0 16px}
+.tbh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.tbh h4{font-size:1em}
+@container (max-width:18.99em){
+ .tw .tbl.n1 thead{display:none}
+ .tw .tbl.n1,.tw .tbl.n1 tbody,.tw .tbl.n1 tr,.tw .tbl.n1 td{display:block;width:100%}
+ .tw .tbl.n1 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n1 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n1 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n1 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n1 td[data-l=""]::before{content:none}
+ .tw .tbl.n1 tr.empty td{padding-left:10px}
+ .tw .tbl.n1 tr.empty td::before{content:none}
+}
+@container (max-width:21.99em){
+ .tw .tbl.n2 thead{display:none}
+ .tw .tbl.n2,.tw .tbl.n2 tbody,.tw .tbl.n2 tr,.tw .tbl.n2 td{display:block;width:100%}
+ .tw .tbl.n2 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n2 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n2 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n2 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n2 td[data-l=""]::before{content:none}
+ .tw .tbl.n2 tr.empty td{padding-left:10px}
+ .tw .tbl.n2 tr.empty td::before{content:none}
+}
+@container (max-width:27.99em){
+ .tw .tbl.n3 thead{display:none}
+ .tw .tbl.n3,.tw .tbl.n3 tbody,.tw .tbl.n3 tr,.tw .tbl.n3 td{display:block;width:100%}
+ .tw .tbl.n3 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n3 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n3 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n3 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n3 td[data-l=""]::before{content:none}
+ .tw .tbl.n3 tr.empty td{padding-left:10px}
+ .tw .tbl.n3 tr.empty td::before{content:none}
+}
+@container (max-width:30.99em){
+ .tw .tbl.n4 thead{display:none}
+ .tw .tbl.n4,.tw .tbl.n4 tbody,.tw .tbl.n4 tr,.tw .tbl.n4 td{display:block;width:100%}
+ .tw .tbl.n4 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n4 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n4 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n4 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n4 td[data-l=""]::before{content:none}
+ .tw .tbl.n4 tr.empty td{padding-left:10px}
+ .tw .tbl.n4 tr.empty td::before{content:none}
+}
+@container (max-width:36.99em){
+ .tw .tbl.n5 thead{display:none}
+ .tw .tbl.n5,.tw .tbl.n5 tbody,.tw .tbl.n5 tr,.tw .tbl.n5 td{display:block;width:100%}
+ .tw .tbl.n5 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n5 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n5 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n5 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n5 td[data-l=""]::before{content:none}
+ .tw .tbl.n5 tr.empty td{padding-left:10px}
+ .tw .tbl.n5 tr.empty td::before{content:none}
+}
+@container (max-width:43.99em){
+ .tw .tbl.n6 thead{display:none}
+ .tw .tbl.n6,.tw .tbl.n6 tbody,.tw .tbl.n6 tr,.tw .tbl.n6 td{display:block;width:100%}
+ .tw .tbl.n6 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n6 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n6 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n6 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n6 td[data-l=""]::before{content:none}
+ .tw .tbl.n6 tr.empty td{padding-left:10px}
+ .tw .tbl.n6 tr.empty td::before{content:none}
+}
+@container (max-width:50.99em){
+ .tw .tbl.n7 thead{display:none}
+ .tw .tbl.n7,.tw .tbl.n7 tbody,.tw .tbl.n7 tr,.tw .tbl.n7 td{display:block;width:100%}
+ .tw .tbl.n7 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n7 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n7 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n7 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n7 td[data-l=""]::before{content:none}
+ .tw .tbl.n7 tr.empty td{padding-left:10px}
+ .tw .tbl.n7 tr.empty td::before{content:none}
+}
+@container (max-width:56.99em){
+ .tw .tbl.n8 thead{display:none}
+ .tw .tbl.n8,.tw .tbl.n8 tbody,.tw .tbl.n8 tr,.tw .tbl.n8 td{display:block;width:100%}
+ .tw .tbl.n8 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n8 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n8 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n8 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n8 td[data-l=""]::before{content:none}
+ .tw .tbl.n8 tr.empty td{padding-left:10px}
+ .tw .tbl.n8 tr.empty td::before{content:none}
+}
+@container (max-width:62.99em){
+ .tw .tbl.n9 thead{display:none}
+ .tw .tbl.n9,.tw .tbl.n9 tbody,.tw .tbl.n9 tr,.tw .tbl.n9 td{display:block;width:100%}
+ .tw .tbl.n9 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n9 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n9 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n9 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n9 td[data-l=""]::before{content:none}
+ .tw .tbl.n9 tr.empty td{padding-left:10px}
+ .tw .tbl.n9 tr.empty td::before{content:none}
+}
+@container (max-width:73.99em){
+ .tw .tbl.n10 thead{display:none}
+ .tw .tbl.n10,.tw .tbl.n10 tbody,.tw .tbl.n10 tr,.tw .tbl.n10 td{display:block;width:100%}
+ .tw .tbl.n10 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n10 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n10 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n10 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n10 td[data-l=""]::before{content:none}
+ .tw .tbl.n10 tr.empty td{padding-left:10px}
+ .tw .tbl.n10 tr.empty td::before{content:none}
+}
+@container (max-width:77.99em){
+ .tw .tbl.n11 thead{display:none}
+ .tw .tbl.n11,.tw .tbl.n11 tbody,.tw .tbl.n11 tr,.tw .tbl.n11 td{display:block;width:100%}
+ .tw .tbl.n11 tr{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:4px 0;background:#fff}
+ .tw .tbl.n11 td{border:0;padding:4px 10px 4px calc(min(38%,140px) + 20px);position:relative;min-height:1.6em;overflow-wrap:anywhere}
+ .tw .tbl.n11 td::before{content:attr(data-l);position:absolute;left:10px;top:6px;width:min(38%,140px);font-size:.8em;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}
+ .tw .tbl.n11 td[data-l=""]{padding-left:10px;text-align:right}
+ .tw .tbl.n11 td[data-l=""]::before{content:none}
+ .tw .tbl.n11 tr.empty td{padding-left:10px}
+ .tw .tbl.n11 tr.empty td::before{content:none}
+}
+
+/* cards */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--cr);margin:0 0 14px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ch h3{font-size:1em;display:flex;align-items:center;gap:7px;min-width:0}
+.cha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.colb{background:none;border:0;padding:2px;color:var(--mute);border-radius:6px}
+.cb{padding:10px 12px}
+.card.closed .cb{display:none}
+.card.closed .ch{border-bottom:0}
+.kv{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:var(--mute);font-size:.9em}
+.kv dd{margin:0}
+
+/* forms */
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px 14px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>span{font-size:.82em;color:var(--mute);font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line2);border-radius:6px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+.fld textarea{resize:vertical}
+.fld.sm input,.fld.sm select{padding:5px 8px}
+.chk{display:flex;gap:9px;align-items:flex-start;margin:10px 0}
+.chk input{margin-top:3px;flex:none}
+.filters{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.filters .grow{flex:1 1 200px}
+.legend{font-size:.85em;color:var(--mute);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.radios{border:0;margin:0;padding:0;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.radios legend{float:left;font-weight:600;margin-right:6px}
+.radios label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* page heads */
+.pgh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px}
+.pgh h2{font-size:1.3em}
+.pgh.sm h3{font-size:1.08em}
+.pga{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0 0 14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--cr);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-size:1.9em;line-height:1.1}
+.tile span{color:var(--mute);font-size:.9em}
+.tile small{font-size:.8em}
+
+/* modal + toast */
+.mdl{position:fixed;inset:0;background:rgba(30,24,15,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:80}
+.mdl.on{display:flex}
+.mbox{background:#fff;border-radius:12px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 6px}
+.mh h2{font-size:1.15em}
+.mx{background:none;border:0;padding:4px;border-radius:6px;color:var(--mute)}
+.mb{padding:6px 16px 10px}
+.mf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.nbmsg{display:flex;gap:14px;align-items:flex-start}
+.nbmsg p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);background:#26231D;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:calc(100% - 28px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.kres{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+.kres li{border-bottom:1px solid var(--line)}
+.kres li.mute{padding:10px}
+.kres button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:#fff;border:0;padding:8px 10px}
+.kres button:hover{background:var(--hov)}
+.kres small{color:var(--mute)}
+
+/* summary grids */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 14px;align-items:start}
+.sgrid.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 14px;align-items:start}
+.famh{margin:0 0 8px}
+
+/* timeline */
+.tlf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tlc{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:4px 12px;font-size:.88em;font-weight:600;color:var(--mute)}
+.tlc.on{background:var(--olive-l);border-color:var(--olive);color:#3E3E06}
+.tlm h4{font-size:.95em;margin:6px 0 6px;color:var(--mute)}
+.tl{list-style:none;margin:0 0 14px;padding:0}
+.tl li{display:grid;grid-template-columns:48px 16px 1fr;gap:8px;align-items:start;padding:5px 0}
+.tld{color:var(--mute);font-size:.88em;padding-top:1px}
+.tldot{width:12px;height:12px;border-radius:50%;margin-top:4px;background:var(--olive)}
+.tlx b{display:block;font-size:.78em;text-transform:uppercase;letter-spacing:.3px;color:var(--mute)}
+.t-med .tldot{background:#3E6C8F}.t-school .tldot{background:#8B5A9E}.t-plan .tldot{background:var(--brown)}.t-visit .tldot{background:#4D7C2F}.t-doc .tldot{background:#777}.t-health .tldot{background:#B23A32}
+
+/* beds */
+.bedwrap{display:grid;grid-template-columns:1fr minmax(0,260px);gap:14px;align-items:start}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.room{background:#fff;border:1px solid var(--line);border-radius:var(--cr);padding:10px}
+.room header{display:flex;flex-direction:column;margin:0 0 8px}
+.room header small{color:var(--mute)}
+.bedg{display:grid;gap:8px}
+.bedt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);border-left:6px solid var(--tc,#999);border-radius:8px;padding:8px 10px;background:#fff;text-align:left;min-width:0}
+.bedt small{color:var(--mute)}
+.bedt .bn{font-size:.78em;text-transform:uppercase;letter-spacing:.3px;color:var(--mute);font-weight:700}
+.bedt.vac{border:2px dashed var(--line2);background:var(--bg);width:100%}
+.bedt.vac:hover{background:var(--olive-l)}
+.bigc{font-size:1.05em;margin:0 0 10px}
+.bigc b{font-size:1.8em}
+.ulist{margin:6px 0 0;padding-left:18px}
+@media (max-width:760px){.bedwrap{grid-template-columns:1fr}}
+
+/* med pass */
+.mctl,.wctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.mday{min-width:0}
+.medwrap{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:14px;align-items:start}
+.mlist{list-style:none;margin:0;padding:0}
+.mk{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:8px 6px;font-weight:600}
+.mk small{font-weight:400;color:var(--mute)}
+.mk.on{background:var(--olive-l)}
+.slot{margin:0 0 14px;border-radius:var(--cr);transition:box-shadow .3s}
+.slot.flash{box-shadow:0 0 0 4px var(--gold)}
+.slh{display:flex;gap:10px;align-items:center;margin:0 0 6px}
+.slot.now .slh b{color:var(--blue)}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.dose{background:#fff;border:1px solid var(--line);border-left:5px solid #BBB;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dose small{color:var(--mute)}
+.dt{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
+.da{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.st-given{border-left-color:var(--ok)}.st-due{border-left-color:var(--blue)}.st-missed,.st-refused{border-left-color:var(--bad)}.st-review,.st-held{border-left-color:var(--warn)}
+@media (max-width:760px){.medwrap{grid-template-columns:1fr}}
+
+/* week schedule */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--cr);background:#fff;overflow:hidden}
+.wd{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:220px}
+.wd:last-child{border-right:0}
+.wd.today{background:#FFFDF3}
+.wdh{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--th);font-size:.9em}
+.wdb{flex:1;padding:6px;display:flex;flex-direction:column;gap:6px}
+.wdt{padding:6px 8px;font-size:.82em;color:var(--mute);border-top:1px solid var(--line)}
+.ev{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:6px;padding:6px 7px;font-size:.84em;color:#fff;min-width:0;width:100%;position:relative}
+.ev small{opacity:.9}
+.ev .evi{position:absolute;top:6px;right:6px}
+.evi{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;vertical-align:-1px}
+.s-sch{background:#6D675A}.s-done{background:var(--ok)}.s-prog{background:var(--blue)}.s-rev{background:var(--brown)}.s-no{background:var(--bad)}
+.wleg .evi{border-color:transparent;margin-right:5px}
+.wleg{display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0;font-size:.88em}
+@media (max-width:820px){
+ .week{grid-template-columns:1fr}
+ .wd{border-right:0;border-bottom:1px solid var(--line);min-height:0}
+ .wdb:empty{display:none}
+}
+
+/* pager */
+.pager{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.pgb{border:1px solid var(--line2);background:#fff;border-radius:6px;min-width:32px;padding:4px 8px;font-weight:600}
+.pgb.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* assessment */
+.ahead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.atot{display:flex;gap:6px;flex-wrap:wrap}
+.ascale{margin:0 0 10px;font-size:.92em}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.ag{background:#fff;border:1px solid var(--line);border-radius:var(--cr);padding:10px 12px}
+.ag h4{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.agt{font-size:.85em;color:var(--mute);font-weight:600}
+.ag p{margin:2px 0 6px}
+.atbl{width:100%;border-collapse:collapse;font-size:.92em}
+.atbl th{text-align:left;font-weight:500;padding:4px 4px;border-bottom:1px solid var(--line)}
+.atbl thead th{font-size:.8em;color:var(--mute);font-weight:700}
+.atbl .sc{text-align:center;width:36px;padding:4px 0;border-bottom:1px solid var(--line)}
+.atbl input{width:17px;height:17px;margin:0}
+
+/* phone view */
+.phone{max-width:420px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.phh{display:flex;flex-direction:column;margin:2px 4px 12px}
+.phh b{font-size:1.2em}
+.phh small{color:var(--mute)}
+.phsec{background:#FFF6F3;border:1px solid #F0D2CC;border-radius:14px;padding:10px;margin:0 0 12px}
+.phsec h3{display:flex;align-items:center;gap:6px;font-size:1em;color:var(--bad);margin:0 0 6px}
+.odl{list-style:none;margin:0;padding:0}
+.odl button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #F0D2CC;border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.odl small{color:var(--mute)}
+.phtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pht{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;border:1px solid var(--line);border-radius:14px;background:var(--olive-l);color:#3E3E06;font-weight:700;padding:10px;text-align:center}
+.pht svg.ic{width:28px;height:28px}
+
+/* note form */
+.notef{max-width:860px}
+
+:root{
+ --brown:#6F4E37;--brown-d:#5A3E2B;--olive:#6E6E0E;--olive-l:#ECECCB;--gold:#C9C23E;
+ --bg:#EFECE4;--line:#E3DDCF;--line2:#CFC9BB;--ink:#26231D;--mute:#6D675A;--link:#6F4E37;
+ --ok:#4D7C2F;--warn:#C0701A;--bad:#B23A32;--blue:#3E6C8F;--pri:#6F4E37;--hov:#F7F4EC;--th:#FAF8F3;--note:#F1EEE4;
+ --br:8px;--cr:10px;--fs:14px;
+}
+.top{background:var(--brown-d);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,420px) minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;position:sticky;top:0;z-index:40}
+.hb{background:none;border:0;color:#fff;padding:6px;border-radius:8px;display:grid;place-items:center}
+.hb:hover,.tic:hover{background:rgba(255,255,255,.14)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+.brand b{background:var(--gold);color:var(--brown-d);border-radius:6px;padding:2px 7px;font-size:13px}
+.brand span{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.srch{position:relative;min-width:0}
+.srch input{width:100%;border:0;border-radius:6px;padding:8px 34px 8px 12px;background:#fff;color:var(--ink)}
+.srch svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.srch .kres{position:absolute;left:0;right:0;top:100%;background:#fff;color:var(--ink);z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.ticons{display:flex;gap:2px;grid-column:5}
+.tic{position:relative;background:none;border:0;color:#fff;padding:6px;border-radius:8px;display:grid;place-items:center}
+.tic i{position:absolute;top:1px;right:0;background:var(--gold);color:var(--brown-d);font-style:normal;font-size:10px;font-weight:700;border-radius:999px;padding:0 4px}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,86vw);background:#fff;z-index:70;transform:translateX(-105%);transition:transform .2s;overflow:auto;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+body.dopen .drawer{transform:none}
+body.dopen .scrim{display:block}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:65}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.drawer .dh button{background:none;border:0;padding:4px;border-radius:6px}
+.drawer h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin:12px 14px 4px}
+.drawer nav{display:flex;flex-direction:column}
+.drawer nav a,.drawer nav button{display:flex;align-items:center;gap:10px;padding:8px 14px;color:var(--ink);text-decoration:none;background:none;border:0;text-align:left;width:100%}
+.drawer nav a:hover,.drawer nav button:hover{background:var(--hov)}
+.drawer nav a.on{background:var(--olive-l);font-weight:700}
+.drawer nav .nbit{color:var(--mute)}
+.drawer nav .nbit::after{content:"soon";margin-left:auto;font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:0 4px;white-space:nowrap}
+.qnav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 10px;flex-wrap:wrap}
+.qnav a{padding:9px 12px;color:var(--mute);text-decoration:none;font-weight:600;font-size:13.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.qnav a.on{color:var(--brown-d);border-bottom-color:var(--brown)}
+.main{max-width:1320px;margin:0 auto;padding:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card .ch{border-bottom:0;padding:12px 14px 4px}
+.card .ch h3{font-size:15px}
+.card .cb{padding:6px 14px 12px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.fbar b{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.fch{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+.fch span{color:var(--mute)}
+.atiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.at{border-radius:8px;padding:16px 14px;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;min-height:110px;min-width:0}
+.at b{font-size:32px;line-height:1}
+.at span{font-size:13px;opacity:.95}
+.at.c1{background:var(--brown-d)}.at.c2{background:#8C7A5B}.at.c3{background:var(--olive)}.at.c4{background:#A9A27C}
+.at.lt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.at.lt span{color:var(--mute)}
+.at.red{background:var(--bad)}
+.at.c5{background:#3E6C8F}
+.pie{grid-column:span 2;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}
+.pie h4{width:100%;font-size:13.5px}
+.pie svg{width:120px;height:120px;flex:none}
+.pleg{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.pleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.datecol{display:grid;gap:8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 14px;align-items:start}
+.cgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 14px;align-items:start}
+.kbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.kbar select{border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font-weight:600;max-width:100%}
+.kbar .kchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kchip{border:1px solid var(--line2);border-radius:6px;padding:3px 8px;font-size:12.5px;background:var(--th)}
+.kchip b{font-weight:700;color:var(--mute);font-size:11px;text-transform:uppercase;margin-right:4px}
+.ktabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--line2);padding-bottom:6px}
+.ktabs a,.ktabs button{padding:6px 11px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600;font-size:13px;background:none;border:0;white-space:nowrap}
+.ktabs a:hover,.ktabs button:hover{background:var(--hov)}
+.ktabs a.on{background:var(--brown);color:#fff}
+.ktabs .nbit{color:var(--mute);font-weight:500}
+.ktabs details{position:relative}
+.ktabs summary{list-style:none;padding:6px 11px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:var(--mute)}
+.ktabs summary::-webkit-details-marker{display:none}
+.ktabs details[open] .more{display:flex}
+.more{position:absolute;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);flex-direction:column;z-index:30;min-width:180px;padding:4px}
+.more button{text-align:left}
+@media (max-width:980px){.atiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+ .top{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px}
+ .srch{grid-column:1/-1;grid-row:2}
+ .ticons{grid-column:3}
+ .top .gap{display:none}
+ .main{padding:10px}
+}
+@media (max-width:480px){.atiles{grid-template-columns:1fr}.pie{grid-column:auto}.at{min-height:84px}.at b{font-size:26px}}
+
+/* ===== Exym colors (kept as the vendor uses them) ===== */
+:root{
+ --brown:#4F7396;--brown-d:#4F7396;--olive:#347B91;--olive-l:#E4EEF1;--gold:#ADC6CB;
+ --bg:#F5F5F5;--line:#E0E0E0;--line2:#C8C8C8;--ink:#222;--mute:#666;--link:#2A62B8;
+ --pri:#4F7396;--hov:#F3F6F9;--th:#FAFAFA;--note:#EEF3F7;
+}
+.top{background:#4F7396}
+.brand b{background:#fff;color:#4F7396;border-radius:2px;font-weight:800}
+.tic i{background:#fff;color:#4F7396}
+.srch input{border-radius:2px}
+.qnav a.on{color:#4F7396;border-bottom-color:#4F7396}
+.panel,.card{border-radius:4px}
+.at{border-radius:0}
+.atiles{gap:4px}
+.at.c1{background:#1F5464}.at.c2{background:#ADC6CB;color:#1F2D33}.at.c3{background:#347B91}.at.c4{background:#ADC6CB;color:#1F2D33}
+.at.lt{border-color:#E0E0E0}
+.at.red{background:#DB1315}
+.at.c5{background:#6B8294}
+.pie{border-radius:0}
+.ktabs a.on{background:#4F7396}
+.kchip{border-radius:2px}
+.fbar b{color:#2BA3A8}
+.pht{background:#E4EEF1;color:#1F5464;border-color:#C9DCE1}
+.tlc.on{background:#E4EEF1;border-color:#347B91;color:#1F5464}
+.lnk,.klink{color:var(--link)}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="hb" data-do="drawer" aria-label="Open menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+ <div class="brand"><b>PI</b><span id="ptitle">Home</span></div>
+ <div class="srch"><label for="ks" class="vh" style="position:absolute;left:-9999px">Client search</label><input id="ks" type="search" placeholder="Client search" data-on="ks" aria-controls="kres" autocomplete="off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5"/></svg><ul class="kres" id="kres" hidden></ul></div>
+ <span class="gap"></span>
+ <div class="ticons">
+  <button class="tic" data-nb="Help" aria-label="Help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9a2.500 2.500 0 014.800 1c0 2-2.300 2-2.300 4M12 17h.01"/></svg></button>
+  <a class="tic" href="#memos" data-go="memos" aria-label="My memos, 3 unread"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><i>3</i></a>
+  <button class="tic" data-nb="My account (Ms. Ortiz)" aria-label="My account"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg></button>
+ </div>
+</header>
+<nav class="qnav" id="qnav" aria-label="Main pages"></nav>
+<aside class="drawer" id="drawer" aria-label="Menu"></aside>
+<div class="scrim" id="scrim"></div>
+<main class="main" id="main"></main>
+
+<script>
+/* Project Impact layout test - shared screens and sample data for Layouts B and C.
+   Everything here is made-up sample data. Nothing is saved. */
+(function(){
+var D=document;
+var $=function(s,r){return (r||D).querySelector(s)}, $$=function(s,r){return [].slice.call((r||D).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- sample data ---------- */
+var KIDS=[
+ {id:'PI-1001',n:'Jordan C.',full:'Jordan Carter',sex:'Male',dob:'04/18/2012',age:14,prog:'PACE',payer:'State child welfare',home:'House A',bed:'1A',inh:'in',placed:'09/15/2026',loc:'Level 2',beh:'Steady',plan:'Current',due:1,cm:'Ms. Reed',tag:'#3E6C8F'},
+ {id:'PI-1004',n:'Devon H.',full:'Devon H.',sex:'Male',dob:'02/02/2011',age:15,prog:'PACE',payer:'State child welfare',home:'House A',bed:'1B',inh:'in',placed:'10/02/2026',loc:'Level 2',beh:'Watch',plan:'Review due 12/20',due:2,cm:'Ms. Reed',tag:'#C0701A'},
+ {id:'PI-1005',n:'Marcus H.',full:'Marcus H.',sex:'Male',dob:'07/21/2010',age:16,prog:'PACE',payer:'State child welfare',home:'Wing C',bed:'3B',inh:'visit',placed:'08/30/2026',loc:'Level 3',beh:'Steady',plan:'Current',due:0,cm:'Mr. Bell',tag:'#6E6E0E'},
+ {id:'PI-1007',n:'Maya B.',full:'Maya B.',sex:'Female',dob:'03/09/2011',age:15,prog:'PACE',payer:'State child welfare',home:'House B',bed:'2A',inh:'in',placed:'08/21/2026',loc:'Level 2',beh:'Improving',plan:'Current',due:0,cm:'Ms. Reed',tag:'#4D7C2F'},
+ {id:'PI-1010',n:'Grace L.',full:'Grace L.',sex:'Female',dob:'11/30/2012',age:14,prog:'PACE',payer:'Private pay (sample)',home:'House B',bed:'2B',inh:'school',placed:'11/03/2026',loc:'Level 1',beh:'Steady',plan:'Not signed',due:1,cm:'Ms. Diaz',tag:'#8B5A9E'},
+ {id:'PI-1011',n:'Aaliyah W.',full:'Aaliyah W.',sex:'Female',dob:'06/14/2013',age:13,prog:'SAFE',payer:'State child welfare',home:'House B',bed:'2C',inh:'in',placed:'11/18/2026',loc:'Level 1',beh:'Watch',plan:'Draft',due:1,cm:'Ms. Diaz',tag:'#B23A32'},
+ {id:'PI-1012',n:'Carlos M.',full:'Carlos M.',sex:'Male',dob:'01/05/2010',age:16,prog:'PACE',payer:'State child welfare',home:'Wing C',bed:'3A',inh:'in',placed:'10/29/2026',loc:'Level 3',beh:'Needs support',plan:'Current',due:0,cm:'Mr. Bell',tag:'#2F7F7A'}
+];
+var S={kid:'PI-1001'};
+function kid(id){id=id||S.kid;for(var i=0;i<KIDS.length;i++)if(KIDS[i].id===id)return KIDS[i];return KIDS[0]}
+var INH={in:['In the home','in'],visit:['Home visit','out'],school:['At school','out']};
+
+var NAV=[
+ ['home','Dashboard','home'],['youths','Youths','people'],['housenotes','Shift and house notes','note'],['meds','Med pass','pill'],
+ ['beds','Bed board','bed'],['census','Daily census','list'],['incidents','Incidents','alert'],['schedule','My schedule','cal'],
+ ['todo','Notes to complete','check'],['memos','My memos','mail'],['families','Families','family'],['phone','Phone view','phone'],
+ [null,'Staff and shifts','people'],[null,'Attachments','clip'],[null,'E-forms','doc'],[null,'Medication packing','box'],
+ [null,'Compliance checklist','check'],[null,'Vehicles','car'],[null,'Belongings','box'],[null,'Calendar','cal'],[null,'Reports','chart']
+];
+var KSEC=[
+ ['summary','Summary','grid'],['timeline','Timeline','clock'],['face','Face sheet','id'],['profile','Profile','user'],
+ ['contact','Contact info','phone'],['family','Family','family'],['household','Household','home'],['placement','Placement','bed'],
+ ['episodes','Stays','door'],['enroll','Programs','list'],['health','Health','heart'],['kmeds','Medications','pill'],
+ ['plan','Plan','target'],['casenotes','Case notes','note'],['note','New progress note','pen'],['assess','Assessments','check'],
+ ['kincidents','Incidents','alert'],['sched','Schedule','cal'],['school','School','book'],['funding','Funding','money'],
+ ['account','Account','money'],['docs','Documents','clip'],
+ [null,'Behavior tracking','chart'],[null,'Consents','doc'],[null,'Lab tests','heart'],[null,'Orders','doc'],[null,'Billing','money'],[null,'Belongings','box']
+];
+var KIDPAGE={};KSEC.forEach(function(s){if(s[0])KIDPAGE[s[0]]=1});
+
+var IC={
+ home:'M3 11l9-7 9 7M5 9.5V20h14V9.5',people:'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6M2 20c0-3.300 2.700-5 6-5s6 1.700 6 5M16 15c3 0 6 1.700 6 5',
+ note:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',pill:'M7 17L17 7a3.500 3.500 0 00-5-5L2 12a3.500 3.500 0 005 5zM7 7l5 5',
+ bed:'M3 19V6M3 15h18v4M21 15v-4a3 3 0 00-3-3H10v7M6 11h1',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+ alert:'M12 3l10 18H2zM12 10v5M12 18h.01',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',check:'M4 12l5 5L20 6',
+ mail:'M3 5h18v14H3zM3 7l9 6 9-6',family:'M7 8a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM17 8a2.500 2.500 0 100-5M2 20c0-4 2-6 5-6s5 2 5 6M12 20c0-4 2-6 5-6s5 2 5 6',
+ phone:'M7 2h10v20H7zM11 18h2',clip:'M20 11l-8 8a5 5 0 01-7-7l9-9a3.500 3.500 0 015 5l-9 9a2 2 0 01-3-3l8-8',doc:'M6 2h9l5 5v15H6zM14 2v6h6',
+ box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',car:'M3 13l2-6h14l2 6v5H3zM3 13h18M7 18v2M17 18v2',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+ grid:'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',id:'M3 5h18v14H3zM8 11a2 2 0 100-4 2 2 0 000 4zM5 16c0-2 1.500-3 3-3s3 1 3 3M14 9h4M14 13h4',
+ user:'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6',door:'M5 21V3h11v18M16 7h3v14M12 12h.01',heart:'M12 21s-8-5-8-11a4.500 4.500 0 018-3 4.500 4.500 0 018 3c0 6-8 11-8 11z',
+ target:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',pen:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+ book:'M4 4h7a3 3 0 013 3v14a2 2 0 00-2-2H4zM20 4h-6M20 4v15h-6',money:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 9v.01M18 15v.01',
+ search:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5',help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9a2.500 2.500 0 014.800 1c0 2-2.300 2-2.300 4M12 17h.01',
+ menu:'M3 6h18M3 12h18M3 18h18',x:'M6 6l12 12M18 6L6 18',back:'M15 18l-6-6 6-6',fwd:'M9 18l6-6-6-6',out:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',bell:'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4',
+ refresh:'M20 11a8 8 0 10-2 6M20 4v7h-7',chat:'M4 5h16v11H9l-5 4z',plus:'M12 5v14M5 12h14'
+};
+function ic(k,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(IC[k]||IC.doc)+'"/></svg>'}
+
+/* ---------- small helpers ---------- */
+function tbl(cols,rows,opt){opt=opt||{};
+ var h='<div class="tw"><table class="tbl n'+Math.min(cols.length,11)+(opt.cls?' '+opt.cls:'')+'"><thead><tr>'+cols.map(function(c,i){
+   return '<th'+(opt.sort?' aria-sort="'+(opt.sort.c===i?(opt.sort.d>0?'ascending':'descending'):'none')+'"':'')+'>'+(opt.sort?'<button class="sortb" data-do="'+opt.sort.act+'" data-c="'+i+'">'+c+(opt.sort.c===i?(opt.sort.d>0?' ▲':' ▼'):'')+'</button>':c)+'</th>'}).join('')+'</tr></thead><tbody>';
+ if(!rows.length) h+='<tr class="empty"><td colspan="'+cols.length+'">'+(opt.empty||'Nothing to show.')+'</td></tr>';
+ rows.forEach(function(r,ri){h+='<tr'+(opt.rowcls?' class="'+opt.rowcls(r,ri)+'"':'')+'>'+r.map(function(v,i){return '<td data-l="'+esc(String(cols[i]).replace(/<[^>]+>/g,''))+'">'+(v==null?'':v)+'</td>'}).join('')+'</tr>'});
+ return h+'</tbody></table></div>';}
+function card(title,body,opt){opt=opt||{};
+ return '<section class="card'+(opt.cls?' '+opt.cls:'')+'"'+(opt.id?' id="'+opt.id+'"':'')+'><header class="ch"><h3>'+(opt.icon?ic(opt.icon):'')+'<span>'+title+'</span>'+(opt.count!=null?'<i class="cnt">'+opt.count+'</i>':'')+'</h3><div class="cha">'+(opt.actions||'')+(opt.collapse?'<button class="colb" data-do="collapse" aria-label="Collapse '+esc(title)+'" aria-expanded="true">'+ic('back','rot')+'</button>':'')+'</div></header><div class="cb">'+body+'</div></section>';}
+function chip(t,c){return '<span class="chip'+(c?' '+c:'')+'">'+t+'</span>'}
+function kidlink(n,id){return '<a href="#summary" data-go="summary" data-kid="'+id+'" class="klink">'+esc(n)+'</a>'}
+function kidby(n){for(var i=0;i<KIDS.length;i++)if(KIDS[i].n===n)return KIDS[i];return null}
+function kl(n){var k=kidby(n);return k?kidlink(n,k.id):esc(n)}
+function tagname(n){var k=kidby(n);return '<span class="ctag" style="background:'+(k?k.tag:'#999')+'" aria-hidden="true"></span>'+kl(n)}
+function fld(label,input,wide){return '<label class="fld'+(wide?' wide':'')+'"><span>'+label+'</span>'+input+'</label>'}
+function inp(v,t){return '<input type="'+(t||'text')+'" value="'+esc(v)+'">'}
+function sel(opts,v){return '<select>'+opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
+function btn(t,act,cls,extra){return '<button class="btn'+(cls?' '+cls:'')+'"'+(act?' data-do="'+act+'"':'')+(extra||'')+'>'+t+'</button>'}
+function note(t){return '<p class="hint">'+ic('help')+'<span>'+t+'</span></p>'}
+
+/* ---------- modal, toast, not built yet ---------- */
+var ov,box,te,tt,onSave=null;
+function ensure(){ if(ov)return;
+ ov=D.createElement('div');ov.className='mdl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.innerHTML='<div class="mbox" tabindex="-1"></div>';D.body.appendChild(ov);box=ov.firstChild;
+ te=D.createElement('div');te.className='toast';te.setAttribute('role','status');D.body.appendChild(te);
+ ov.addEventListener('click',function(e){if(e.target===ov)closeM()});
+ D.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))closeM()});}
+function openM(title,body,save,saveLabel){ensure();onSave=save||null;
+ box.innerHTML='<div class="mh"><h2>'+title+'</h2><button class="mx" data-do="mclose" aria-label="Close">'+ic('x')+'</button></div><div class="mb">'+body+'</div><div class="mf">'+(save?btn(saveLabel||'Save','msave','p'):'')+btn(save?'Cancel':'OK','mclose',save?'':'p')+'</div>';
+ ov.classList.add('on');var f=box.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea');(f||box).focus();}
+function closeM(){if(ov)ov.classList.remove('on')}
+function toast(t){ensure();te.textContent=t;te.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){te.classList.remove('on')},2600)}
+function nb(label){openM('Not built yet','<div class="nbmsg">'+ic('box','big')+'<div><p><b>'+esc(label)+'</b> is not built yet in this test version.</p><p class="mute">It is on the list for the real app. This screen only shows the layout.</p></div></div>')}
+
+/* ---------- editable tables (add and remove rows) ---------- */
+var TB={
+ phones:{t:'Phone numbers',cols:['Type','Number','Priority','Text OK'],rows:[['Facility line','(615) 555-0100','1','Yes'],['Case manager (Ms. Reed)','(615) 555-0142','2','Yes']]},
+ addrs:{t:'Addresses',cols:['Type','Address','From'],rows:[['Placement','Impact Group Home, House A (sample)','09/15/2026'],['Family home','12 Sample St, Nashville TN (sample)','04/18/2012']]},
+ emails:{t:'Email addresses',cols:['Type','Email'],rows:[['School','jcarter.student@sample.edu']]},
+ fam:{t:'Family members',cols:['Member','Relationship','Labels','Since'],rows:[['Carter, Dana','Mother','Approved contact','09/15/2026'],['Carter, Lee','Aunt','Approved contact, Visits','09/15/2026']]},
+ hh:{t:'Lives with',cols:['Name','Role','Room'],rows:[['Devon H.','Housemate','1B'],['Ms. Ortiz','Staff (day shift)','-'],['Mr. Bell','Staff (night shift)','-']]},
+ plc:{t:'Placement history',cols:['From','To','Where','Reason'],rows:[['09/15/2026','','Impact Group Home, House A, bed 1A','New placement'],['06/02/2026','09/14/2026','Foster home (sample)','Moved to group home']]},
+ stays:{t:'Stays',cols:['Admitted','Discharged','Program','Status'],rows:[['09/15/2026','','PACE group home','Open'],['03/10/2025','05/20/2025','SAFE in-home','Closed']]},
+ progs:{t:'Programs',cols:['Program','Start','End','Worker'],rows:[['PACE (reunification)','09/15/2026','','Ms. Reed'],['Tutoring','10/01/2026','','Mr. Lane (sample)']]},
+ imm:{t:'Shots and checkups',cols:['Item','Date','Next due'],rows:[['Yearly checkup','09/22/2026','09/2027'],['Flu shot','10/14/2026','10/2027'],['Dental cleaning','06/30/2026','12/30/2026']]},
+ allergy:{t:'Allergies',cols:['Allergy','Reaction','Severity'],rows:[['Peanuts','Hives','High']]},
+ goals:{t:'Goals',cols:['Goal','Steps','Target date','Status'],rows:[['Keep a steady bedtime routine','Lights out by 10 PM on school nights','01/31/2027','On track'],['Go to school every day','No unexcused absences','03/31/2027','On track'],['Weekly family visits','Visit Mom every Saturday','02/28/2027','Started']]},
+ sch:{t:'Appointments',cols:['Date','Time','What','With'],rows:[['12/14/2026','3:30 PM','School meeting','Sample High School'],['12/19/2026','2:00 PM','Home visit','Mom (Ms. Reed present)'],['01/06/2027','10:00 AM','Court hearing','Sample County court']]},
+ attend:{t:'Attendance this month',cols:['Date','Status','Note'],rows:[['12/11/2026','Present',''],['12/10/2026','Present',''],['12/09/2026','Tardy','Late bus'],['12/08/2026','Present','']]},
+ fund:{t:'Funding sources',cols:['Payer','Type','From','To','Daily rate'],rows:[['State child welfare (sample)','Contract','09/15/2026','09/14/2027','$350.00']]},
+ acct:{t:'Allowance and spending',cols:['Date','What','In','Out','Balance'],rows:[['12/11/2026','Weekly allowance','$10.00','','$27.50'],['12/08/2026','School lunch','','$3.50','$17.50'],['12/04/2026','Weekly allowance','$10.00','','$21.00']]},
+ docs:{t:'Documents',cols:['Name','Category','Date'],rows:[['Placement agreement (sample).pdf','Placement','09/15/2026'],['School enrollment (sample).pdf','School','09/18/2026'],['Release of information (sample).pdf','Consent','09/15/2026']]},
+ hn:{t:'Shift and house notes',cols:['When','Type','House','By','Note'],rows:[['12/12/2026 2:00 PM','Shift note','House A','Ms. Ortiz','Quiet afternoon. Homework done before free time.'],['12/12/2026 7:00 AM','Shift change','House B','Mr. Bell','Night was calm. Grace L. up early for a school trip.'],['12/11/2026 9:30 PM','House note','House A','Mr. Bell','Devon H. and Jordan C. argued over the TV. Talked it out.'],['12/11/2026 3:10 PM','House note','Wing C','Ms. Diaz','Fire drill done. Everyone out in 2 minutes.']]}
+};
+function tbHTML(id){var t=TB[id];
+ return '<div class="tbw" id="tb-'+id+'"><div class="tbh"><h4>'+t.t+'</h4>'+btn(ic('plus')+'<span>Add</span>','tbadd','sm',' data-t="'+id+'" aria-label="Add to '+esc(t.t)+'"')+'</div>'+
+  tbl(t.cols.concat(['']),t.rows.map(function(r,i){return r.map(esc).concat([btn('Remove','tbdel','sm ghost',' data-t="'+id+'" data-i="'+i+'" aria-label="Remove row '+(i+1)+' from '+esc(t.t)+'"')])}),{empty:'No rows yet. Click Add.'})+'</div>';}
+function tbRedraw(id){var el=$('#tb-'+id);if(el)el.outerHTML=tbHTML(id)}
+
+/* ---------- medication pass data ---------- */
+var SLOTS=['8:00 AM','12:00 PM','4:00 PM','8:00 PM','9:00 PM'];
+var DOSES=[
+ {s:0,k:'Jordan C.',m:'Sample med E',d:'1 tab',st:'given',by:'Given 8:04 AM by Ms. Ortiz'},
+ {s:0,k:'Aaliyah W.',m:'Sample med F',d:'10 mg',st:'given',by:'Given 8:06 AM by Ms. Ortiz'},
+ {s:0,k:'Carlos M.',m:'Sample med H',d:'25 mg',st:'given',by:'Given 8:15 AM by Ms. Diaz'},
+ {s:1,k:'Devon H.',m:'Sample med G',d:'2 mg',st:'missed',by:'Not given. Devon H. was at an appointment.'},
+ {s:1,k:'Maya B.',m:'Sample med J (as needed)',d:'200 mg',st:'review',by:'Given 12:40 PM. Pending nurse review.'},
+ {s:2,k:'Maya B.',m:'Sample med C',d:'20 mg',st:'due',by:''},
+ {s:2,k:'Marcus H.',m:'Sample med D',d:'5 mg',st:'due',by:'On home visit. Mom has the dose.'},
+ {s:2,k:'Carlos M.',m:'Sample med K',d:'1 tab',st:'due',by:''},
+ {s:3,k:'Jordan C.',m:'Sample med E',d:'1 tab',st:'later',by:''},
+ {s:3,k:'Grace L.',m:'Sample med L',d:'5 mg',st:'later',by:''},
+ {s:4,k:'Devon H.',m:'Sample med G',d:'2 mg',st:'later',by:''}
+];
+var MST={given:['Given','ok'],missed:['Missed','bad'],review:['Pending nurse review','warn'],due:['Due now','due'],later:['Later today','mute'],held:['Held','warn'],refused:['Refused','bad'],sched:['Scheduled','mute']};
+var MDAY=0, MKID='';
+var MISSED_OLD=[['12/10/2026 8:00 PM','Carlos M.','Sample med K','Refused','Mr. Bell'],['12/09/2026 12:00 PM','Grace L.','Sample med L','Out at school, no dose sent','Ms. Diaz']];
+
+/* ---------- other lists ---------- */
+var INC=[['12/11/2026 7:40 PM','Devon H.','Verbal conflict with a housemate','House A','Ms. Ortiz','Open'],['12/09/2026 3:15 PM','Aaliyah W.','Minor injury (scraped knee)','House B','Mr. Bell','Reviewed'],['12/05/2026 10:20 PM','Carlos M.','Left the house without permission (returned)','Wing C','Mr. Bell','Closed']];
+var PLANS=[['Jordan C.','Support plan update','12/10/2026','Ms. Reed'],['Grace L.','Treatment plan','12/08/2026','Ms. Diaz'],['Aaliyah W.','Safety plan (draft)','12/07/2026','Ms. Diaz']];
+var REM=[['12/14/2026','Jordan C.','School meeting at 3:30 PM'],['12/15/2026','Devon H.','Dentist at 3:30 PM'],['12/20/2026','Devon H.','Plan review due'],['12/20/2026','Aaliyah W.','Assessment due']];
+var TODAYSCH=[['9:00 AM','Jordan C.','Counseling session','Done'],['11:00 AM','Maya B.','Family video call','Done'],['3:00 PM','Devon H.','Tutoring','In progress'],['5:30 PM','House A','Group: cooking night','Scheduled'],['7:00 PM','All houses','House meeting','Scheduled']];
+var TODO=[
+ ['Counseling session note','Jordan C.','12/12/2026','Not started'],['Shift note (day)','Devon H.','12/12/2026','In progress'],['Family video call note','Maya B.','12/12/2026','Not started'],
+ ['Tutoring check-in','Devon H.','12/11/2026','Overdue'],['Home visit note','Marcus H.','12/11/2026','Overdue'],['Intake follow-up','Aaliyah W.','12/10/2026','Overdue'],
+ ['School meeting prep','Jordan C.','12/14/2026','Not started'],['Med review note','Maya B.','12/09/2026','Needs signature'],['Group note: life skills','Carlos M.','12/09/2026','Needs signature'],
+ ['Plan review note','Grace L.','12/08/2026','Overdue'],['Weekly progress summary','Carlos M.','12/13/2026','Not started'],['Court report draft','Jordan C.','12/18/2026','Not started']];
+var TODOS={c:2,d:-1,p:0};
+var MEMOS=[
+ {d:'12/12/2026',to:'Ms. Ortiz',fr:'System',re:'Devon H.',m:'A dose of Sample med G was missed at 12:00 PM. Please write a note.',r:0,a:0},
+ {d:'12/12/2026',to:'Ms. Ortiz',fr:'Ms. Reed',re:'Jordan C.',m:'School meeting moved to Monday 3:30 PM. Please make sure he has his folder.',r:0,a:0},
+ {d:'12/11/2026',to:'Ms. Ortiz',fr:'System',re:'Grace L.',m:'Her treatment plan is not signed yet. It needs signatures by 12/18/2026.',r:0,a:0},
+ {d:'12/10/2026',to:'Ms. Ortiz',fr:'System',re:'Aaliyah W.',m:'An assessment is due by 12/20/2026. Please book a time to complete it.',r:1,a:0},
+ {d:'12/09/2026',to:'All staff',fr:'Ms. Diaz',re:'Carlos M.',m:'Status changed to Level 3 support. Please read the updated plan.',r:1,a:0},
+ {d:'12/08/2026',to:'Ms. Ortiz',fr:'System',re:'Maya B.',m:'Her consent form expires on 01/02/2027. Please ask the family to renew it.',r:1,a:0},
+ {d:'12/05/2026',to:'All staff',fr:'Front office',re:'House A',m:'New fire drill schedule posted for December.',r:1,a:0},
+ {d:'12/01/2026',to:'Ms. Ortiz',fr:'System',re:'Marcus H.',m:'Home visit approved for 12/12 to 12/13.',r:1,a:1}];
+var MEMOF={show:'all',arch:'no'};
+var FAMS=[['FM-2001','Carter family','Jordan C.','Dana Carter (mother), Lee Carter (aunt)','Saturdays'],['FM-2002','B. family','Maya B.','Grandmother (sample)','Video calls'],['FM-2003','H. family','Devon H., Marcus H.','Father (sample)','Every other Sunday'],['FM-2004','W. family','Aaliyah W.','Mother (sample)','SAFE in-home visits']];
+var UNASSIGNED=['Tyler R. (referral)','Sofia P. (referral)'];
+var ROOMS=[
+ {n:'House A',d:'Boys, ages 12 to 15',beds:[['1A','Jordan C.'],['1B','Devon H.'],['1C','']]},
+ {n:'House B',d:'Girls, ages 12 to 15',beds:[['2A','Maya B.'],['2B','Grace L.'],['2C','Aaliyah W.']]},
+ {n:'Wing C',d:'Older teens',beds:[['3A','Carlos M.'],['3B','Marcus H.'],['3C','']]}];
+var WK=0, WSHOW='both';
+var WEV=[ // day 0=Sun
+ {d:1,t:'9:00 AM',k:'Jordan C.',w:'Counseling session',min:50,st:'done'},{d:1,t:'3:00 PM',k:'Devon H.',w:'Tutoring',min:60,st:'done'},
+ {d:2,t:'10:00 AM',k:'Maya B.',w:'Family video call',min:30,st:'noshow'},{d:2,t:'4:00 PM',k:'Carlos M.',w:'Life skills group',min:45,st:'review'},
+ {d:3,t:'9:30 AM',k:'Aaliyah W.',w:'Intake follow-up',min:40,st:'done'},{d:4,t:'1:00 PM',k:'Grace L.',w:'Plan review',min:60,st:'progress'},
+ {d:5,t:'3:00 PM',k:'Devon H.',w:'Tutoring',min:60,st:'done'},{d:6,t:'9:00 AM',k:'Jordan C.',w:'Counseling session',min:50,st:'done'},
+ {d:6,t:'11:00 AM',k:'Maya B.',w:'Family video call',min:30,st:'done'},{d:6,t:'3:00 PM',k:'Devon H.',w:'Tutoring',min:60,st:'progress'},
+ {d:6,t:'5:30 PM',k:'Jordan C.',w:'Group: cooking night',min:90,st:'sched'}];
+var WST={sched:['Scheduled','s-sch'],done:['Completed','s-done'],progress:['In progress','s-prog'],review:['Sent for approval','s-rev'],noshow:['No-show','s-no']};
+var NOTES=[['12/11/2026','Shift note','Ms. Ortiz','Homework done, ate dinner, joined the house meeting.','Signed'],['12/10/2026','Counseling session','Ms. Reed','Talked about the school meeting. Feels ready.','Signed'],['12/08/2026','Family visit','Ms. Reed','Visit with Mom went well. Next one Saturday.','Signed']];
+var TL=[['12/12/2026','note','Shift note written by Ms. Ortiz'],['12/12/2026','med','Sample med E given 8:04 AM'],['12/11/2026','school','Present at school'],['12/10/2026','note','Counseling session with Ms. Reed'],['12/10/2026','plan','Support plan updated'],['12/08/2026','visit','Visit with Mom (Dana Carter)'],['12/01/2026','doc','Release of information uploaded'],['11/22/2026','visit','Home visit (overnight)'],['11/15/2026','school','Report card: B average'],['10/14/2026','health','Flu shot'],['09/22/2026','health','Yearly checkup'],['09/15/2026','plan','Admitted to PACE, House A, bed 1A']];
+var TLT={note:'Notes',med:'Medications',school:'School',plan:'Plan and placement',visit:'Visits',doc:'Documents',health:'Health'};
+var TLON={note:1,med:1,school:1,plan:1,visit:1,doc:1,health:1};
+var AQ=[
+ ['Behavior and feelings','0 = no need, 1 = watch, 2 = needs action, 3 = needs action now',[['Sadness',1],['Worry',1],['Anger control',2],['Following rules',1],['Paying attention',2]]],
+ ['Daily living','0 = no need, 1 = watch, 2 = needs action, 3 = needs action now',[['Family relationships',2],['Friendships',0],['School attendance',0],['School behavior',1],['Sleep',1],['Taking care of self',0]]],
+ ['Safety','0 = no need, 1 = watch, 2 = needs action, 3 = needs action now',[['Running away',0],['Hurting others',0],['Risky behavior',1],['Substance use',0]]],
+ ['Strengths','0 = big strength, 1 = strength, 2 = could build, 3 = not yet a strength',[['Family ties',1],['Talents and interests',0],['Hopefulness',1],['Community ties',2]]],
+ ['Hard past events','0 = no, 1 = yes',[['Loss of a caregiver',1],['Many moves between homes',1],['Saw violence at home',0]],1]];
+var AANS=null;
+
+/* ---------- pages ---------- */
+var P={};
+P.youths=function(){
+ var f=S.yf||'All houses',q=(S.yq||'').toLowerCase();
+ var rows=KIDS.filter(function(k){return (f==='All houses'||k.home===f)&&(!q||k.n.toLowerCase().indexOf(q)>-1||k.id.toLowerCase().indexOf(q)>-1)}).map(function(k){
+  var ih=INH[k.inh];
+  return [kidlink(k.n,k.id)+'<small class="sub">'+k.id+'</small>',k.prog,esc(k.payer),'<span class="inh '+ih[1]+'" title="'+ih[0]+'">'+ic(k.inh==='in'?'home':'door')+'<span>'+ih[0]+'</span></span>',
+   chip(k.plan,k.plan==='Current'?'ok':(k.plan==='Draft'?'mute':'warn')),k.placed,k.loc,chip(k.beh,k.beh==='Steady'||k.beh==='Improving'?'ok':(k.beh==='Watch'?'warn':'bad')),
+   k.due?'<a href="#todo" data-go="todo" class="due">'+k.due+' due</a>':'<span class="mute">None</span>','<button class="lnk" data-nb="Belongings">View</button>']});
+ return '<div class="pgh"><h2>Youths</h2><div class="pga">'+btn(ic('plus')+'<span>New intake</span>','','p')+'</div></div>'+
+ '<div class="filters"><label class="fld sm"><span>House</span><select data-on="yf">'+['All houses','House A','House B','Wing C'].map(function(o){return '<option'+(o===f?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
+ '<label class="fld sm grow"><span>Find a youth</span><input type="search" data-on="yq" value="'+esc(S.yq||'')+'" placeholder="Name or ID"></label><div class="legend">'+ic('home')+' In the home &nbsp; '+ic('door')+' Out right now</div></div>'+
+ tbl(['Name','Program','Payer','Where now','Support plan','Placed','Level of care','Behavior','Case notes','Belongings'],rows,{empty:'No youths match.'});};
+
+function census(){var c={in:0,out:0};KIDS.forEach(function(k){c[INH[k.inh][1]]++});return c}
+P.census=function(){var c=census();
+ var tiles='<div class="tiles">'+tile(KIDS.length,'Youths placed')+tile(c.in,'In the home now')+tile(c.out,'Out right now')+tile(2,'Open beds')+'</div>';
+ return '<div class="pgh"><h2>Daily census</h2><div class="pga"><span class="mute">Saturday, Dec 12, 2026</span>'+btn('Print','','ghost')+'</div></div>'+tiles+
+ tbl(['Youth','House and bed','Where now','Since','Program'],KIDS.map(function(k){var ih=INH[k.inh];return [kidlink(k.n,k.id),k.home+', bed '+k.bed,'<span class="inh '+ih[1]+'">'+ic(k.inh==='in'?'home':'door')+'<span>'+ih[0]+'</span></span>',k.inh==='visit'?'12/12/2026 10:00 AM':(k.inh==='school'?'12/12/2026 7:30 AM':'-'),k.prog]}));};
+function tile(n,l,cls,sub){return '<div class="tile'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+
+P.incidents=function(){return '<div class="pgh"><h2>Incidents</h2><div class="pga">'+btn(ic('plus')+'<span>New incident report</span>','','p')+'</div></div>'+note('The incident report form is not built yet. It is on the list to see in a vendor demo first.')+
+ tbl(['When','Youth','What happened','Where','Reported by','Status',''],INC.map(function(r){return [r[0],kl(r[1]),esc(r[2]),r[3],r[4],chip(r[5],r[5]==='Open'?'warn':(r[5]==='Closed'?'mute':'ok')),'<button class="lnk" data-nb="Incident report">Open</button>']}));};
+function incRows(n){return INC.slice(0,n).map(function(r){return [r[0].split(' ')[0],kl(r[1]),esc(r[2]),chip(r[5],r[5]==='Open'?'warn':(r[5]==='Closed'?'mute':'ok'))]})}
+
+P.housenotes=function(){return '<div class="pgh"><h2>Shift and house notes</h2></div>'+note('Shift notes and house notes for every house. Click Add to write one. Sample only: nothing is saved.')+tbHTML('hn');};
+
+P.families=function(){return '<div class="pgh"><h2>Families</h2><div class="pga">'+btn(ic('plus')+'<span>New family</span>','','p')+'</div></div>'+
+ tbl(['Family ID','Family','Youths','Members','Visits',''],FAMS.map(function(f,i){return [f[0],'<b>'+f[1]+'</b>',f[2].split(', ').map(kl).join(', '),f[3],f[4],'<button class="lnk" data-do="fam" data-i="'+i+'">Open</button>']}));};
+
+/* beds */
+P.beds=function(){var used=0,tot=0;ROOMS.forEach(function(r){r.beds.forEach(function(b){tot++;if(b[1])used++})});
+ var rooms=ROOMS.map(function(r,ri){return '<section class="room"><header><b>'+r.n+'</b><small>'+r.d+'</small></header><div class="bedg">'+r.beds.map(function(b,bi){
+  if(!b[1])return '<button class="bedt vac" data-do="bedassign" data-r="'+ri+'" data-b="'+bi+'"><span class="bn">Bed '+b[0]+'</span><span>Open bed</span><small>Click to assign</small></button>';
+  var k=kidby(b[1]);return '<div class="bedt" style="--tc:'+(k?k.tag:'#777')+'"><span class="bn">Bed '+b[0]+'</span>'+kl(b[1])+'<small>'+(k?k.id+' · since '+k.placed:'')+'</small><button class="lnk" data-do="bedfree" data-r="'+ri+'" data-b="'+bi+'">Move out</button></div>'}).join('')+'</div></section>'}).join('');
+ return '<div class="pgh"><h2>Bed board</h2></div><div class="bedwrap"><div class="rooms">'+rooms+'</div><aside class="bedside">'+card('Beds',
+  '<div class="bigc"><b>'+used+'</b> of '+tot+' beds assigned</div><h4>Not assigned yet</h4>'+(UNASSIGNED.length?'<ul class="ulist">'+UNASSIGNED.map(function(u){return '<li>'+esc(u)+'</li>'}).join('')+'</ul>':'<p class="mute">Everyone has a bed.</p>'))+'</aside></div>';};
+
+/* med pass */
+function mdate(){var d=new Date(2026,11,12+MDAY);return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'})}
+P.meds=function(){
+ var kids={};DOSES.forEach(function(x){(kids[x.k]=kids[x.k]||[]).push(x)});
+ var left='<ul class="mlist"><li><button class="mk'+(MKID?'':' on')+'" data-do="medkid" data-k="">All youths<small>'+DOSES.length+' doses today</small></button></li>'+Object.keys(kids).map(function(k){
+   var meds={};kids[k].forEach(function(x){meds[x.m]=1});return '<li><button class="mk'+(MKID===k?' on':'')+'" data-do="medkid" data-k="'+esc(k)+'">'+esc(k)+'<small>'+Object.keys(meds).join(', ')+'</small></button></li>'}).join('')+'</ul>';
+ var slots=SLOTS.map(function(t,si){
+  var ds=DOSES.map(function(x,i){x.i=i;return x}).filter(function(x){return x.s===si&&(!MKID||x.k===MKID)});
+  if(!ds.length)return '';
+  return '<div class="slot'+(si===2&&MDAY===0?' now':'')+'"><div class="slh"><b>'+t+'</b>'+(si===2&&MDAY===0?chip('Current time','due'):'')+'</div><div class="dcards">'+ds.map(function(x){
+   var st=MDAY<0?'given':(MDAY>0?'sched':x.st),m=MST[st];
+   return '<div class="dose st-'+st+'"><div class="dt"><b>'+kl(x.k)+'</b>'+chip(m[0],m[1])+'</div><div>'+esc(x.m)+' · '+x.d+'</div>'+(MDAY===0&&x.by?'<small>'+esc(x.by)+'</small>':'')+
+    (MDAY===0&&(st==='due'||st==='later')?'<div class="da">'+btn('Give','med','sm p',' data-i="'+x.i+'" data-s="given" aria-label="Give '+esc(x.m)+' to '+esc(x.k)+'"')+btn('Hold','med','sm',' data-i="'+x.i+'" data-s="held"')+btn('Refused','med','sm',' data-i="'+x.i+'" data-s="refused"')+'</div>':'')+
+    (MDAY===0&&(st==='given'||st==='held'||st==='refused')?'<div class="da">'+btn('Undo','med','sm ghost',' data-i="'+x.i+'" data-s="'+(x.s0||'due')+'"')+'</div>':'')+'</div>'}).join('')+'</div></div>'}).join('');
+ var due=DOSES.filter(function(x){return x.st==='due'}).length;
+ return '<div class="pgh"><h2>Med pass</h2></div><div class="mctl">'+btn('Today','medday','',' data-d="0"')+btn(ic('back'),'medday','ic',' data-d="-1" aria-label="Day before"')+'<b class="mday">'+mdate()+'</b>'+btn(ic('fwd'),'medday','ic',' data-d="1" aria-label="Next day"')+
+  btn('Current time','medtime','')+'<span class="sp"></span>'+btn('Give all due ('+(MDAY===0?due:0)+')','medall','p',MDAY!==0||!due?' disabled':'')+'</div>'+
+  (MDAY!==0?note(MDAY<0?'Past day: sample shows every dose as given.':'Future day: sample shows every dose as scheduled.'):'')+
+  '<div class="medwrap"><aside class="mleft">'+card('Medication list',left)+'</aside><div class="mright">'+(slots||'<p class="mute">No doses for this youth today.</p>')+'</div></div>';};
+function missedRows(){return DOSES.filter(function(x){return x.st==='missed'||x.st==='refused'}).map(function(x){return ['12/12/2026 '+SLOTS[x.s],kl(x.k),esc(x.m),MST[x.st][0]]}).concat(MISSED_OLD.map(function(r){return [r[0],kl(r[1]),r[2],r[3]]}))}
+
+/* schedule */
+function wdate(i){var d=new Date(2026,11,6+i+WK*7);return d}
+P.schedule=function(){
+ var head='',body='';for(var i=0;i<7;i++){var d=wdate(i);var evs=WK===0?WEV.filter(function(e){return e.d===i&&(WSHOW==='both'||(WSHOW==='done'?e.st==='done':e.st!=='done'))}):[];
+  var tot=evs.reduce(function(a,e){return a+e.min},0);
+  body+='<div class="wd'+(WK===0&&i===6?' today':'')+'"><div class="wdh"><b>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</b><span>'+d.getDate()+'</span></div><div class="wdb">'+evs.map(function(e){var s=WST[e.st];
+   return '<button class="ev '+s[1]+'" data-do="evopen" data-i="'+WEV.indexOf(e)+'"><span class="evi" title="'+s[0]+'"></span><b>'+e.t+'</b><span>'+esc(e.k)+'</span><small>'+esc(e.w)+'</small></button>'}).join('')+'</div><div class="wdt">Total time: '+Math.floor(tot/60)+':'+('0'+tot%60).slice(-2)+'</div></div>'}
+ var s=wdate(0),e=wdate(6);
+ return '<div class="pgh"><h2>My schedule</h2><div class="pga">'+btn(ic('plus')+'<span>New appointment</span>','','p')+'</div></div>'+
+ '<div class="wctl">'+btn(ic('back'),'wk','ic',' data-d="-1" aria-label="Week before"')+'<b>'+s.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+e.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</b>'+btn(ic('fwd'),'wk','ic',' data-d="1" aria-label="Next week"')+btn('This week','wk','',' data-d="0"')+
+ '<fieldset class="radios"><legend>Show</legend>'+[['sched','Not done yet'],['done','Completed only'],['both','Both']].map(function(o){return '<label><input type="radio" name="wshow" data-on="wshow" value="'+o[0]+'"'+(WSHOW===o[0]?' checked':'')+'> '+o[1]+'</label>'}).join('')+'</fieldset></div>'+
+ (WK!==0?note('Sample appointments are only in the week of Dec 6 to Dec 12.'):'')+'<div class="week">'+body+'</div><div class="wleg">'+Object.keys(WST).map(function(k){return '<span><i class="evi '+WST[k][1]+'"></i>'+WST[k][0]+'</span>'}).join('')+'</div>';};
+function todayRows(){return TODAYSCH.map(function(r){return [r[0],kl(r[1]),esc(r[2]),chip(r[3],r[3]==='Done'?'ok':(r[3]==='In progress'?'due':'mute'))]})}
+
+/* notes to complete */
+function todoSorted(){var a=TODO.slice();var c=TODOS.c,d=TODOS.d;a.sort(function(x,y){var u=c===2?x[2].split('/').reverse().join(''):x[c],v=c===2?y[2].split('/').reverse().join(''):y[c];return (u<v?-1:u>v?1:0)*d});return a}
+function todoStatus(s){return chip(s,s==='Overdue'?'bad':(s==='Needs signature'?'warn':(s==='In progress'?'due':'mute')))}
+P.todo=function(){var a=todoSorted(),per=8,pages=Math.ceil(a.length/per);if(TODOS.p>=pages)TODOS.p=0;
+ var rows=a.slice(TODOS.p*per,TODOS.p*per+per).map(function(r){return ['<button class="lnk" data-do="todoedit" data-k="'+esc(r[1])+'">Edit</button>',esc(r[0]),tagname(r[1]),r[2],todoStatus(r[3])]});
+ var pg='<nav class="pager" aria-label="Pages">';for(var i=0;i<pages;i++)pg+='<button class="pgb'+(i===TODOS.p?' on':'')+'" data-do="page" data-p="'+i+'" aria-label="Page '+(i+1)+'"'+(i===TODOS.p?' aria-current="page"':'')+'>'+(i+1)+'</button>';pg+='</nav>';
+ return '<div class="pgh"><h2>Notes to complete</h2></div>'+note('Click a column heading to sort. Edit opens the note form.')+
+  tbl(['','What','Youth','Scheduled','Note status'],rows,{sort:{c:TODOS.c+1,d:TODOS.d,act:'tsort'}})+pg;};
+function todoTop(n){return todoSorted().filter(function(r){return r[3]==='Overdue'||r[3]==='Not started'}).slice(0,n).map(function(r){return ['<button class="lnk" data-do="todoedit" data-k="'+esc(r[1])+'">Edit</button>',esc(r[0]),tagname(r[1]),r[2],todoStatus(r[3])]})}
+
+/* memos */
+function memoList(){return MEMOS.map(function(m,i){m.i=i;return m}).filter(function(m){return (MEMOF.arch==='all'||(MEMOF.arch==='yes'?m.a:!m.a))&&(MEMOF.show==='all'||(MEMOF.show==='unread'?!m.r:m.r))})}
+P.memos=function(){var L=memoList();
+ return '<div class="pgh"><h2>My memos</h2></div><div class="filters"><label class="fld sm"><span>Show</span><select data-on="mshow"><option value="all"'+(MEMOF.show==='all'?' selected':'')+'>All memos</option><option value="unread"'+(MEMOF.show==='unread'?' selected':'')+'>Unread</option><option value="read"'+(MEMOF.show==='read'?' selected':'')+'>Read</option></select></label>'+
+ '<label class="fld sm"><span>Archived</span><select data-on="march"><option value="no"'+(MEMOF.arch==='no'?' selected':'')+'>Not archived</option><option value="yes"'+(MEMOF.arch==='yes'?' selected':'')+'>Archived</option><option value="all"'+(MEMOF.arch==='all'?' selected':'')+'>Both</option></select></label>'+
+ '<label class="fld sm"><span>To</span><select><option>Anyone</option><option>Me</option><option>All staff</option></select></label><label class="fld sm"><span>From</span><select><option>Anyone</option><option>System</option><option>Ms. Reed</option></select></label></div>'+
+ tbl(['<input type="checkbox" data-on="mall" aria-label="Select all memos">','Date','From','About','Memo'],L.map(function(m){return ['<input type="checkbox" class="msel" value="'+m.i+'" aria-label="Select memo from '+esc(m.fr)+'">',m.d,esc(m.fr),kidby(m.re)?kl(m.re):esc(m.re),(m.r?'':'<b>')+esc(m.m)+(m.r?'':'</b>')+' <button class="lnk" data-go="summary" data-kid="'+(kidby(m.re)||{}).id+'"'+(kidby(m.re)?'':' data-nb="House file"')+'>View</button>']}),{empty:'No memos match these filters.',rowcls:function(r,i){return L[i].r?'':'unread'}})+
+ '<div class="rowbtns">'+btn('Archive selected','marchive','')+btn('Mark as read','mread','')+btn('Mark as unread','munread','')+'</div>';};
+function memoTop(n){return MEMOS.filter(function(m){return !m.a}).slice(0,n).map(function(m){return [m.d,kidby(m.re)?kl(m.re):esc(m.re),(m.r?'':'<b>')+esc(m.m)+(m.r?'':'</b>')]})}
+
+/* phone view */
+P.phone=function(){var od=TODO.filter(function(r){return r[3]==='Overdue'});
+ return '<div class="phone"><div class="phh"><b>Hi, Ms. Ortiz</b><small>Day shift · House A</small></div>'+
+ '<section class="phsec"><h3>'+ic('alert')+'Overdue notes <i class="cnt">'+od.length+'</i></h3><ul class="odl">'+od.map(function(r){return '<li><button data-do="todoedit" data-k="'+esc(r[1])+'"><b>'+esc(r[1])+'</b><span>'+esc(r[0])+'</span><small>'+r[2]+' · 30 min</small></button></li>'}).join('')+'</ul></section>'+
+ '<div class="phtiles">'+[['youths','My caseload','people'],['todo','My to-do list','check'],['meds','Med pass','pill'],['schedule','My schedule','cal'],['housenotes','Shift log','note'],['beds','Bed board','bed'],['incidents','Incidents','alert'],[null,'Messages','chat']].map(function(t){
+   return '<button class="pht"'+(t[0]?' data-go="'+t[0]+'"':'')+'>'+ic(t[2])+'<span>'+t[1]+'</span></button>'}).join('')+'</div></div>';};
+
+/* ---------- kid file sections ---------- */
+P.summary=function(){var k=kid();
+ return '<div class="sgrid">'+
+  card('Reminders',tbl(['Date','Reminder'],REM.filter(function(r){return r[1]===k.n}).concat(k.n==='Jordan C.'?[]:[['12/18/2026',k.n,'Monthly check-in (sample)']]).map(function(r){return [r[0],esc(r[2])]})),{icon:'bell',collapse:1})+
+  card('Schedule',tbl(['Date','What'],TB.sch.rows.map(function(r){return [r[0]+' '+r[1],esc(r[2])]})),{icon:'cal',collapse:1,actions:'<a href="#sched" data-go="sched" class="lnk">All</a>'})+
+  card('Active medications',tbl(['Medication','Dose','When'],[['Sample med E','1 tab','8 AM, 8 PM']]),{icon:'pill',collapse:1,actions:'<a href="#kmeds" data-go="kmeds" class="lnk">All</a>'})+
+  card('Alerts',tbl(['Alert',''],[['Allergy: peanuts',chip('High','bad')],['Plan review in 30 days',chip('Watch','warn')]]),{icon:'alert',collapse:1})+
+  card('Problems and concerns',tbl(['Concern','Since'],[['Trouble sleeping on school nights','10/2026'],['Arguments with housemates','11/2026']]),{icon:'target',collapse:1})+
+  card('Recent case notes',tbl(['Date','Type','By'],NOTES.slice(0,3).map(function(n){return [n[0],esc(n[1]),esc(n[2])]})),{icon:'note',collapse:1,actions:'<a href="#casenotes" data-go="casenotes" class="lnk">All</a>'})+
+  card('Health screenings',tbl(['Screening','Date','Result'],[['Vision','09/22/2026','Normal'],['Hearing','09/22/2026','Normal']]),{icon:'heart',collapse:1})+'</div>';};
+P.timeline=function(){var m={};TL.forEach(function(t){if(!TLON[t[1]])return;var mo=t[0].slice(0,2)+'/'+t[0].slice(6);(m[mo]=m[mo]||[]).push(t)});
+ var names=['','January','February','March','April','May','June','July','August','September','October','November','December'];
+ return '<div class="tlf" role="group" aria-label="Show on timeline">'+Object.keys(TLT).map(function(k){return '<button class="tlc'+(TLON[k]?' on':'')+' t-'+k+'" data-do="tlf" data-f="'+k+'" aria-pressed="'+(TLON[k]?'true':'false')+'">'+TLT[k]+'</button>'}).join('')+'</div>'+
+ (Object.keys(m).length?Object.keys(m).map(function(mo){return '<section class="tlm"><h4>'+names[+mo.slice(0,2)]+' '+mo.slice(3)+'</h4><ol class="tl">'+m[mo].map(function(t){return '<li class="t-'+t[1]+'"><span class="tld">'+t[0].slice(0,5)+'</span><span class="tldot"></span><span class="tlx"><b>'+TLT[t[1]]+'</b>'+esc(t[2])+'</span></li>'}).join('')+'</ol></section>'}).join(''):'<p class="mute">Nothing to show. Turn on a type above.</p>');};
+P.face=function(){var k=kid();
+ return '<div class="fgrid">'+card('Identity','<div class="form">'+fld('Full name',inp(k.full))+fld('Youth ID',inp(k.id))+fld('Date of birth',inp(k.dob))+fld('Sex',sel(['Male','Female'],k.sex))+fld('Height',inp('5 ft 6 in'))+fld('Weight',inp('125 lb'))+fld('Hair and eyes',inp('Black, short / Brown'))+fld('Marks',inp('Small scar on left eyebrow'),1)+'</div>')+
+ card('Placement','<div class="form">'+fld('Program',sel(['PACE','SAFE'],k.prog))+fld('Intake date',inp(k.placed))+fld('Bed',inp(k.bed+' ('+k.home+')'))+fld('Region',inp('Mid-Cumberland'))+fld('Case manager',inp(k.cm))+fld('State caseworker',inp('Ms. Grant (sample)'))+fld('Custody',inp('State custody'))+fld('School',inp('Sample High School'))+'</div>')+
+ card('Health and contacts','<div class="form">'+fld('Allergies',inp('Peanuts'))+fld('Medications',inp('Sample med E, 1 tab'))+fld('Doctor',inp('Sample Pediatrics'))+fld('Insurance',inp('State plan (sample)'))+fld('Approved contact',inp('Mom (Dana Carter)'))+fld('Risk notes',inp('None known'))+'</div>')+'</div>'+
+ '<div class="rowbtns end">'+btn('Cancel','cancel','ghost')+btn('Save','save','p')+'</div>';};
+P.profile=function(){var k=kid();
+ return card('Name and basics','<div class="form">'+fld('Last name',inp(k.full.split(' ')[1]||''))+fld('First name',inp(k.full.split(' ')[0]))+fld('Preferred name',inp(''))+fld('Pronouns',sel(['','he/him','she/her','they/them'],''))+fld('Birth date',inp(k.dob))+fld('Language',sel(['English','Spanish','Other'],'English'))+'</div>')+
+ card('Privacy','<label class="chk"><input type="checkbox" data-on="conf"'+(S.conf?' checked':'')+'> <span><b>Confidential youth.</b> Their name shows as "Confidential youth" to staff who are not assigned to them. Leaders can use emergency access, which needs a reason and is logged.</span></label><p class="mute" id="confprev">'+(S.conf?'Other staff now see: <b>Confidential youth</b>':'Other staff now see: <b>'+esc(k.n)+'</b>')+'</p>')+
+ '<div class="rowbtns end">'+btn('Emergency access','','ghost')+btn('Cancel','cancel','ghost')+btn('Save','save','p')+'</div>';};
+P.contact=function(){return note('Numbers and addresses show in priority order. Sample only: nothing is saved.')+tbHTML('phones')+tbHTML('addrs')+tbHTML('emails');};
+P.family=function(){return note('A youth can belong to more than one family.')+'<div class="famh"><b>Carter family</b> <span class="mute">FM-2001</span></div>'+tbHTML('fam')+card('Family forms',tbl(['Form','Status',''],[['Family narrative (sample)','Not started','<button class="lnk" data-nb="Family narrative form">Open</button>'],['Release of information (sample)','Signed 09/15/2026','<button class="lnk" data-nb="Release of information form">View</button>']]));};
+P.household=function(){var k=kid();return '<p class="lead">'+esc(k.home)+', bed '+k.bed+'</p>'+tbHTML('hh');};
+P.placement=function(){return tbHTML('plc');};
+P.episodes=function(){return tbHTML('stays');};
+P.enroll=function(){return tbHTML('progs');};
+P.health=function(){return '<div class="sgrid two">'+card('Doctors','<dl class="kv"><dt>Doctor</dt><dd>Sample Pediatrics</dd><dt>Dentist</dt><dd>Sample Dental</dd><dt>Insurance</dt><dd>State plan (sample)</dd></dl>')+card('Diagnoses','<p class="mute">Shown only to staff with health access (sample).</p>'+tbl(['Diagnosis','Since'],[['Sample diagnosis A','2024']]))+'</div>'+tbHTML('allergy')+tbHTML('imm');};
+P.kmeds=function(){return tbl(['Medication','Dose','Times','Prescriber','Started','Status'],[['Sample med E','1 tab','8 AM, 8 PM','Sample Pediatrics','09/20/2026',chip('Active','ok')],['Sample med M (as needed)','200 mg','When needed','Sample Pediatrics','09/20/2026',chip('Active','ok')],['Sample med N','10 mg','8 AM','Sample Pediatrics','06/01/2026',chip('Stopped 09/01','mute')]])+
+ card('Last 7 days',tbl(['Day','8 AM','8 PM'],[['12/12','Given','Due later'],['12/11','Given','Given'],['12/10','Given','Given'],['12/09','Given','Refused'],['12/08','Given','Given']]))+'<div class="rowbtns">'+btn('Open med pass','gomeds','p')+'</div>';};
+P.plan=function(){return note('Support plan. Last updated 12/10/2026 by Ms. Reed. Needs signatures from the youth and family.')+tbHTML('goals')+'<div class="rowbtns end">'+btn('Send for signatures','','')+btn('Save','save','p')+'</div>';};
+P.casenotes=function(){return '<div class="pgh sm"><h3>Case notes</h3><div class="pga">'+btn(ic('plus')+'<span>New progress note</span>','gonote','p')+'</div></div>'+
+ tbl(['Date','Type','By','Note','Status'],NOTES.map(function(n){return [n[0],esc(n[1]),esc(n[2]),esc(n[3]),chip(n[4],n[4]==='Signed'?'ok':'warn')]}));};
+P.note=function(){var k=kid();
+ return '<div class="notef">'+card('Progress note','<div class="form">'+fld('Date',inp('12/12/2026'))+fld('From',inp('4:00 PM'))+fld('To',inp('4:30 PM'))+fld('Note type',sel(['Shift note','Counseling session','Family visit','School contact','Phone call'],'Shift note'))+
+  fld('Participants',inp(k.n+', Ms. Ortiz (staff)'),1)+fld('Where',sel(['House A','House B','Wing C','School','Community','Phone or video'],'House A'))+fld('Program',sel(['PACE','SAFE'],k.prog))+
+  '<label class="fld wide"><span>What happened</span><textarea id="ntext" rows="6">'+esc(k.n.split(' ')[0])+' finished homework, ate dinner, and joined the house meeting. No concerns this shift.</textarea></label></div>'+
+  '<label class="chk"><input type="checkbox" id="nsign"> <span>I am done and want to sign this note.</span></label>',{actions:chip('Not signed','warn')})+
+  '<div class="rowbtns end">'+btn('Cancel','gocase','ghost')+btn('Save and add another','notesave','',' data-more="1"')+btn('Save','notesave','p')+'</div></div>';};
+P.assess=function(){if(!AANS){AANS=AQ.map(function(g){return g[2].map(function(q){return q[1]})})}
+ var tot=0,act=0;
+ var groups=AQ.map(function(g,gi){var yn=g[3],max=yn?1:3,sum=0;
+  var rows=g[2].map(function(q,qi){var v=AANS[gi][qi];sum+=v;if(!yn&&gi!==3&&v>=2)act++;
+   var cells='';for(var s=0;s<=max;s++)cells+='<td class="sc"><input type="radio" name="a'+gi+'_'+qi+'" value="'+s+'" data-on="aans" data-g="'+gi+'" data-q="'+qi+'"'+(v===s?' checked':'')+' aria-label="'+esc(q[0])+': '+(yn?(s?'yes':'no'):s)+'"></td>';
+   return '<tr><th scope="row">'+(qi+1)+'. '+esc(q[0])+'</th>'+cells+'</tr>'}).join('');
+  if(gi<3)tot+=sum;
+  var hd='';for(var s=0;s<=max;s++)hd+='<th class="sc">'+(yn?(s?'Yes':'No'):s)+'</th>';
+  return '<section class="ag"><h4>'+g[0]+'<span class="agt">Score '+sum+'</span></h4><p class="mute sm">'+g[1]+'</p><div class="tw"><table class="atbl"><thead><tr><th>Item</th>'+hd+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>'}).join('');
+ return '<div class="ahead"><div class="mute">Needs and strengths check (our own questions, sample) · Due 12/20/2026</div><div class="atot">'+chip('Needs score '+tot,'mute')+chip(act+' items need action',act?'warn':'ok')+'</div></div>'+
+  '<div class="ascale"><b>Language:</b> <button class="lnk on" data-do="noop">English</button> · <button class="lnk">Spanish</button></div><div class="agrid">'+groups+'</div><div class="rowbtns end">'+btn('Save draft','save','')+btn('Finish and sign','save','p')+'</div>';};
+P.kincidents=function(){var k=kid();var r=INC.filter(function(x){return x[1]===k.n});return '<div class="pgh sm"><h3>Incidents</h3><div class="pga">'+btn(ic('plus')+'<span>New incident report</span>','','p')+'</div></div>'+tbl(['When','What happened','Reported by','Status'],r.map(function(x){return [x[0],esc(x[2]),x[4],chip(x[5],'mute')]}),{empty:'No incidents for this youth.'});};
+P.sched=function(){return tbHTML('sch');};
+P.school=function(){return '<div class="sgrid two">'+card('School','<dl class="kv"><dt>School</dt><dd>Sample High School</dd><dt>Grade</dt><dd>8th</dd><dt>Counselor</dt><dd>Mr. Park (sample)</dd><dt>Plan</dt><dd>Extra time on tests (sample)</dd></dl>')+card('Grades',tbl(['Class','Grade'],[['Math','B'],['English','B+'],['Science','A-']]))+'</div>'+tbHTML('attend');};
+P.funding=function(){return tbHTML('fund');};
+P.account=function(){return '<div class="tiles">'+tile('$27.50','Balance')+tile('$10.00','Weekly allowance')+'</div>'+tbHTML('acct');};
+P.docs=function(){return note('Files are dated and also show on the Timeline. Test version: nothing is really uploaded.')+tbHTML('docs');};
+
+/* ---------- actions ---------- */
+var A={};
+A.mclose=function(){closeM()};
+A.msave=function(){if(onSave&&onSave()===false)return;closeM()};
+A.noop=function(){toast('Already showing English.')};
+A.save=function(){toast('Saved. Sample only: nothing is stored.')};
+A.cancel=function(){toast('Changes cancelled.');render()};
+A.collapse=function(el){var c=el.closest('.card');var o=c.classList.toggle('closed');el.setAttribute('aria-expanded',o?'false':'true')};
+A.tbadd=function(el){var id=el.dataset.t,t=TB[id];
+ openM('Add to '+t.t,'<div class="form">'+t.cols.map(function(c,i){return fld(c,'<input type="text" data-c="'+i+'">',t.cols.length%2&&i===t.cols.length-1)}).join('')+'</div>',function(){
+  var r=$$('input[data-c]',box).map(function(x){return x.value.trim()});if(!r.join('')){toast('Fill in at least one box.');return false}
+  t.rows.unshift(r);tbRedraw(id);toast('Added. Sample only: nothing is stored.')},'Add');};
+A.tbdel=function(el){var id=el.dataset.t;TB[id].rows.splice(+el.dataset.i,1);tbRedraw(id);toast('Removed.')};
+A.fam=function(el){var f=FAMS[+el.dataset.i];openM(esc(f[1]),'<dl class="kv"><dt>Family ID</dt><dd>'+f[0]+'</dd><dt>Youths</dt><dd>'+esc(f[2])+'</dd><dt>Members</dt><dd>'+esc(f[3])+'</dd><dt>Visits</dt><dd>'+esc(f[4])+'</dd></dl>')};
+A.bedassign=function(el){var r=+el.dataset.r,b=+el.dataset.b;if(!UNASSIGNED.length){openM('No one to assign','<p>Everyone already has a bed.</p>');return}
+ openM('Assign bed '+ROOMS[r].beds[b][0],fld('Who goes in this bed?','<select id="bsel">'+UNASSIGNED.map(function(u,i){return '<option value="'+i+'">'+esc(u)+'</option>'}).join('')+'</select>'),function(){var i=+$('#bsel',box).value;ROOMS[r].beds[b][1]=UNASSIGNED.splice(i,1)[0];render();toast('Bed assigned.')},'Assign');};
+A.bedfree=function(el){var r=+el.dataset.r,b=+el.dataset.b,who=ROOMS[r].beds[b][1];openM('Move out of bed '+ROOMS[r].beds[b][0]+'?','<p>'+esc(who)+' will go to the Not assigned list.</p>',function(){UNASSIGNED.push(who);ROOMS[r].beds[b][1]='';render();toast('Moved out.')},'Move out')};
+A.med=function(el){var x=DOSES[+el.dataset.i],s=el.dataset.s;if(s==='given'||s==='held'||s==='refused'){x.s0=x.st;x.st=s;x.by=(s==='given'?'Given 4:20 PM by Ms. Ortiz':(s==='held'?'Held 4:20 PM by Ms. Ortiz':'Refused at 4:20 PM'))}else{x.st=s;x.by=''}render();toast(MST[x.st][0]+': '+x.k+', '+x.m)};
+A.medall=function(){var n=0;DOSES.forEach(function(x){if(x.st==='due'){x.s0='due';x.st='given';x.by='Given 4:20 PM by Ms. Ortiz';n++}});render();toast(n+' due doses marked given.')};
+A.medday=function(el){var d=+el.dataset.d;MDAY=d?MDAY+d:0;render()};
+A.medtime=function(){MDAY=0;render();var n=$('.slot.now');if(n){n.scrollIntoView({block:'center'});n.classList.add('flash');setTimeout(function(){n.classList.remove('flash')},1200)}};
+A.medkid=function(el){MKID=el.dataset.k;render()};
+A.gomeds=function(){location.hash='#meds'};
+A.gonote=function(){location.hash='#note'};
+A.gocase=function(){location.hash='#casenotes'};
+A.wk=function(el){var d=+el.dataset.d;WK=d?WK+d:0;render()};
+A.evopen=function(el){var e=WEV[+el.dataset.i];openM(esc(e.w),'<dl class="kv"><dt>Youth</dt><dd>'+kl(e.k)+'</dd><dt>Time</dt><dd>'+e.t+' ('+e.min+' min)</dd><dt>Status</dt><dd>'+WST[e.st][0]+'</dd></dl>'+(e.st==='done'||e.st==='review'?'':'<p class="mute">Write the note when it is done.</p>'),null)};
+A.tsort=function(el){var c=+el.dataset.c-1;if(c<0)return;if(TODOS.c===c)TODOS.d*=-1;else{TODOS.c=c;TODOS.d=1}TODOS.p=0;render()};
+A.page=function(el){TODOS.p=+el.dataset.p;render()};
+A.todoedit=function(el){var k=kidby(el.dataset.k);if(k)S.kid=k.id;location.hash='#note'};
+function selMemos(){return $$('.msel:checked').map(function(x){return +x.value})}
+A.marchive=function(){var s=selMemos();if(!s.length){toast('Tick at least one memo first.');return}s.forEach(function(i){MEMOS[i].a=1});render();toast(s.length+' archived.')};
+A.mread=function(){var s=selMemos();if(!s.length){toast('Tick at least one memo first.');return}s.forEach(function(i){MEMOS[i].r=1});render();toast(s.length+' marked as read.')};
+A.munread=function(){var s=selMemos();if(!s.length){toast('Tick at least one memo first.');return}s.forEach(function(i){MEMOS[i].r=0});render();toast(s.length+' marked as unread.')};
+A.tlf=function(el){var f=el.dataset.f;TLON[f]=TLON[f]?0:1;render()};
+A.notesave=function(el){var t=$('#ntext'),sg=$('#nsign');NOTES.unshift(['12/12/2026',$('.notef select').value,'Ms. Ortiz',(t?t.value:'').slice(0,80),sg&&sg.checked?'Signed':'Not signed']);
+ TL.unshift(['12/12/2026','note','Progress note by Ms. Ortiz']);toast('Note saved'+(sg&&sg.checked?' and signed':'')+'. Sample only.');if(el.dataset.more)render();else location.hash='#casenotes'};
+A.range=function(el){toast('Showing the '+el.textContent.toLowerCase()+'. Sample data.');$$('[data-do=range]').forEach(function(b){b.classList.toggle('on',b===el)});var d=+el.dataset.r,s=$('#fstart');if(s){var x=new Date(2026,11,12-d);s.value=(x.getMonth()+1+'').padStart(2,'0')+'/'+(x.getDate()+'').padStart(2,'0')+'/'+x.getFullYear()}};
+A.refresh=function(){toast('Refreshed. Showing sample data.')};
+A.ksearch=function(el){var k=kidby(el.dataset.k);if(k){S.kid=k.id;location.hash='#summary'}};
+
+/* inputs with data-on */
+var ON={
+ yf:function(el){S.yf=el.value;render()},
+ yq:function(el){S.yq=el.value;var pos=el.selectionStart;render();var n=$('[data-on=yq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},
+ mshow:function(el){MEMOF.show=el.value;render()},march:function(el){MEMOF.arch=el.value;render()},
+ mall:function(el){$$('.msel').forEach(function(x){x.checked=el.checked})},
+ wshow:function(el){WSHOW=el.value;render()},
+ conf:function(el){S.conf=el.checked;var p=$('#confprev');if(p)p.innerHTML='Other staff now see: <b>'+(S.conf?'Confidential youth':esc(kid().n))+'</b>'},
+ aans:function(el){AANS[+el.dataset.g][+el.dataset.q]=+el.value;var y=window.scrollY,m=$('.main'),ms=m?m.scrollTop:0;render();window.scrollTo(0,y);if(m)m.scrollTop=ms;var n=$('input[name="'+el.name+'"][value="'+el.value+'"]');if(n)n.focus()},
+ ks:function(el){var L=$('#'+el.getAttribute('aria-controls'));if(!L)return;var q=el.value.trim().toLowerCase();
+  var r=q?KIDS.filter(function(k){return k.n.toLowerCase().indexOf(q)>-1||k.id.toLowerCase().indexOf(q)>-1}):[];
+  L.innerHTML=r.length?r.map(function(k){return '<li><button data-do="ksearch" data-k="'+esc(k.n)+'"><b>'+esc(k.n)+'</b><small>'+k.id+' · '+k.home+'</small></button></li>'}).join(''):(q?'<li class="mute">No youth found.</li>':'');L.hidden=!q;}
+};
+
+/* ---------- router ---------- */
+var LAYOUT=null,CUR='home';
+function render(){if(!LAYOUT)return;var h=CUR;LAYOUT.render(h,KIDPAGE[h]?1:0)}
+function route(){var h=(location.hash||'#home').slice(1).split('?')[0];if(!(h in P)&&h!=='home')h='home';CUR=h;closeM();render();var m=$('.main');if(m)m.scrollTop=0;window.scrollTo(0,0)}
+function label(el){return el.getAttribute('data-nb')||el.getAttribute('aria-label')||el.title||el.textContent.replace(/\s+/g,' ').trim()||'This button'}
+D.addEventListener('click',function(e){var el=e.target.closest('a,button');if(!el||el.disabled)return;
+ if(el.hasAttribute('data-nb')&&!el.dataset.go){e.preventDefault();nb(el.getAttribute('data-nb'));return}
+ if(el.dataset.go){e.preventDefault();if(el.dataset.kid&&el.dataset.kid!=='undefined')S.kid=el.dataset.kid;if(el.dataset.kid==='undefined'){nb(label(el));return}
+   if(LAYOUT&&LAYOUT.onnav)LAYOUT.onnav();if(location.hash==='#'+el.dataset.go){route()}else location.hash='#'+el.dataset.go;return}
+ if(el.dataset.do&&A[el.dataset.do]){e.preventDefault();A[el.dataset.do](el,e);return}
+ if(el.dataset.do&&LAYOUT&&LAYOUT.act&&LAYOUT.act[el.dataset.do]){e.preventDefault();LAYOUT.act[el.dataset.do](el,e);return}
+ e.preventDefault();nb(label(el));});
+D.addEventListener('input',function(e){var o=e.target.getAttribute&&e.target.getAttribute('data-on');if(o&&ON[o]&&(o==='yq'||o==='ks'))ON[o](e.target)});
+D.addEventListener('change',function(e){var o=e.target.getAttribute&&e.target.getAttribute('data-on');if(o&&ON[o]&&o!=='yq'&&o!=='ks')ON[o](e.target)});
+D.addEventListener('keydown',function(e){if(e.key==='Escape'){$$('.kres').forEach(function(l){l.hidden=true})}});
+window.addEventListener('hashchange',route);
+
+window.PI={$:$,$$:$$,esc:esc,KIDS:KIDS,S:S,kid:kid,NAV:NAV,KSEC:KSEC,KIDPAGE:KIDPAGE,P:P,ic:ic,tbl:tbl,card:card,chip:chip,kl:kl,tile:tile,btn:btn,note:note,
+ missedRows:missedRows,incRows:incRows,todayRows:todayRows,todoTop:todoTop,memoTop:memoTop,PLANS:PLANS,REM:REM,TB:TB,INH:INH,census:census,TODO:TODO,MEMOS:MEMOS,DOSES:DOSES,
+ nb:nb,toast:toast,openM:openM,render:render,route:route,start:function(L){LAYOUT=L;route()},cur:function(){return CUR}};
+})();
+
+</script>
+<script>
+(function(){
+var X=window.PI,$=X.$,$$=X.$$,esc=X.esc,ic=X.ic,card=X.card,tbl=X.tbl,chip=X.chip,btn=X.btn;
+var TITLE={home:'Home',youths:'Youths',housenotes:'Shift and house notes',meds:'Med pass',beds:'Bed board',census:'Daily census',incidents:'Incidents',schedule:'My schedule',todo:'Notes to complete',memos:'My memos',families:'Families',phone:'Phone view'};
+var KT={};X.KSEC.forEach(function(s){if(s[0])KT[s[0]]=s[1]});
+var QN=[['home','Home'],['youths','Youths'],['schedule','My schedule'],['todo','Notes to complete'],['memos','My memos'],['meds','Med pass'],['beds','Bed board']];
+var MAINK=['summary','timeline','face','profile','contact','family','plan','casenotes','note','assess','kmeds','health','sched','school','docs'];
+
+function drawer(h,isKid){
+ return '<div class="dh"><span>Menu</span><button data-do="drawer" aria-label="Close menu">'+ic('x')+'</button></div><h4>House</h4><nav>'+X.NAV.map(function(n){
+  return n[0]?'<a href="#'+n[0]+'" data-go="'+n[0]+'"'+(n[0]===h?' class="on" aria-current="page"':'')+'>'+ic(n[2])+'<span>'+(n[0]==='home'?'Home':n[1])+'</span></a>':'<button class="nbit" data-nb="'+n[1]+'">'+ic(n[2])+'<span>'+n[1]+'</span></button>'}).join('')+'</nav>';}
+
+function pie(on,late){var a=on/(on+late)*2*Math.PI,x=60+50*Math.sin(a),y=60-50*Math.cos(a);
+ return '<svg viewBox="0 0 120 120" role="img" aria-label="'+Math.round(on/(on+late)*100)+'% on time, '+Math.round(late/(on+late)*100)+'% late"><circle cx="60" cy="60" r="50" fill="#ADC6CB"/><path d="M60 60 L60 10 A50 50 0 '+(a>Math.PI?1:0)+' 1 '+x.toFixed(1)+' '+y.toFixed(1)+' Z" fill="#5E8A9A"/></svg>';}
+
+function home(){
+ var od=X.TODO.filter(function(r){return r[3]==='Overdue'}).length,c=X.census();
+ var all=function(r,t){return '<a href="#'+r+'" data-go="'+r+'" class="lnk">'+(t||'See all')+'</a>'};
+ return '<div class="fbar"><b>Filters (3)</b><button class="fch" data-nb="Filter: staff"><span>Staff:</span> Ms. Ortiz</button><button class="fch" data-nb="Filter: program"><span>Program:</span> All</button><button class="fch" data-nb="Filter: house"><span>House:</span> All</button><button class="fch" data-nb="Filter: month"><span>Month:</span> Dec 2026</button></div>'+
+ '<div class="atiles">'+
+  '<div class="at c1"><b>1,240</b><span>Minutes of service this month</span></div>'+
+  '<div class="at c2"><b>'+X.KIDS.length+'</b><span>Active youths</span></div>'+
+  '<div class="at c3"><b>'+c.in+'</b><span>In the home now</span></div>'+
+  '<a class="at c4" href="#todo" data-go="todo" style="text-decoration:none"><b>'+od+'</b><span>Overdue notes</span></a>'+
+  '<div class="at lt"><b>6%</b><span>Missed appointments this week</span></div>'+
+  '<div class="pie"><h4>Note timeliness, last 30 days</h4>'+pie(78,22)+'<div class="pleg"><span><i style="background:#5E8A9A"></i>78% on time</span><span><i style="background:#ADC6CB"></i>22% late</span></div></div>'+
+  '<div class="datecol"><div class="at red"><b>01/05/2027</b><span>House license renewal</span></div><div class="at c5"><b>12/20/2026</b><span>Next assessment due</span></div></div>'+
+ '</div>'+
+ '<div class="cgrid">'+card('Notes to complete',tbl(['','What','Youth','Scheduled','Status'],X.todoTop(5)),{actions:all('todo')})+
+  card('My memos',tbl(['Date','About','Memo'],X.memoTop(5)),{actions:all('memos')})+'</div>'+
+ '<div class="cgrid3">'+card('Missed medications',tbl(['When','Youth','Medication','Why'],X.missedRows()),{count:X.missedRows().length,actions:all('meds','Med pass')})+
+  card('Incidents',tbl(['Date','Youth','What','Status'],X.incRows(3)),{actions:all('incidents')})+
+  card('Shift and house notes',tbl(['When','House','Note'],X.TB.hn.rows.slice(0,3).map(function(r){return [r[0],r[2],esc(r[4])]})),{actions:all('housenotes')})+'</div>';}
+
+function kidbar(h){var k=X.kid();
+ return '<div class="kbar"><label class="fld sm"><span>Youth</span><select data-on="kpick" aria-label="Pick a youth">'+X.KIDS.map(function(x){return '<option value="'+x.id+'"'+(x.id===k.id?' selected':'')+'>'+esc(x.n)+' ('+x.id+')</option>'}).join('')+'</select></label>'+
+  '<div class="kchips"><span class="kchip"><b>Funding</b>'+esc(k.payer)+'</span><span class="kchip"><b>Status</b>'+(k.inh==='in'?'Active, in the home':'Active, '+X.INH[k.inh][0].toLowerCase())+'</span><span class="kchip"><b>Program</b>'+k.prog+'</span><span class="kchip"><b>Born</b>'+k.dob+' (age '+k.age+')</span>'+chip('Allergy: peanuts','bad')+'</div></div>'+
+  '<nav class="ktabs" aria-label="Youth file sections">'+X.KSEC.filter(function(s){return s[0]&&MAINK.indexOf(s[0])>-1}).map(function(s){return '<a href="#'+s[0]+'" data-go="'+s[0]+'"'+(s[0]===h?' class="on" aria-current="page"':'')+'>'+s[1]+'</a>'}).join('')+
+  '<details'+(MAINK.indexOf(h)<0?' open':'')+'><summary>More ▾</summary><div class="more">'+X.KSEC.filter(function(s){return MAINK.indexOf(s[0])<0}).map(function(s){return s[0]?'<a href="#'+s[0]+'" data-go="'+s[0]+'"'+(s[0]===h?' class="on" aria-current="page"':'')+'>'+s[1]+'</a>':'<button class="nbit" data-nb="'+s[1]+'">'+s[1]+'</button>'}).join('')+'</div></details></nav>';}
+
+var L={
+ render:function(h,isKid){
+  document.body.classList.remove('dopen');
+  $('#drawer').innerHTML=drawer(h,isKid);
+  $('#qnav').innerHTML=QN.map(function(q){return '<a href="#'+q[0]+'" data-go="'+q[0]+'"'+(q[0]===h?' class="on" aria-current="page"':'')+'>'+q[1]+'</a>'}).join('');
+  $('#ptitle').textContent=isKid?'Youth file':(TITLE[h]||'Home');
+  var html;
+  if(h==='home')html=home();
+  else if(isKid)html=kidbar(h)+'<div class="panel"><div class="pgh sm"><h3>'+KT[h]+'</h3></div>'+X.P[h]()+'</div>';
+  else html=X.P[h]();
+  $('#main').innerHTML=html;
+  var ks=$('#kres');if(ks)ks.hidden=true;
+  document.title='Layout C – '+(isKid?KT[h]:(TITLE[h]||'Home'));
+ },
+ onnav:function(){document.body.classList.remove('dopen');var i=$('#ks');if(i){i.value='';$('#kres').hidden=true}},
+ act:{drawer:function(){document.body.classList.toggle('dopen');if(document.body.classList.contains('dopen')){var f=$('#drawer button');if(f)f.focus()}}}
+};
+document.addEventListener('click',function(e){if(e.target.id==='scrim')document.body.classList.remove('dopen');if(!e.target.closest('.srch')){var k=$('#kres');if(k)k.hidden=true}});
+document.addEventListener('change',function(e){if(e.target.getAttribute('data-on')==='kpick'){X.S.kid=e.target.value;X.render()}});
+X.start(L);
+})();
+
+</script>
+</body>
+</html>
