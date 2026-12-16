@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project Impact – Echo-matched screens (draft, made-up data)</title>
+<script src="impact-data.js"></script>
 <style>
 :root{
   --blue:#0D5A9B; --blue-d:#0A4A82; --link:#1B64A8; --ic:#4BA3E3; --orange:#E8791B;
@@ -616,10 +617,31 @@ body.so header.top,body.so #side{display:none}
         </div>
         <div class="ekav" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.500"/><path d="M3 21c0-4.500 4-7 9-7s9 2.500 9 7z"/></svg></div>
       </div>
-      <div class="ctabs" id="ctabs"><button>Plan</button><button class="on" data-k="tl">Timeline</button><button data-k="face">Face sheet</button><button>Profile</button><button>Family</button><button>Household</button><button>Schedule</button><button>Placement</button><button>Contact info</button><button>Stays</button><button>Programs</button><button>Health</button><button>Funding</button><button>Account</button><button>Documents</button><button>School</button></div>
+      <div class="ctabs" id="ctabs"><button>Plan</button><button class="on" data-k="tl">Timeline</button><button data-k="face">Face sheet</button><button>Profile</button><button>Family</button><button>Household</button><button>Schedule</button><button>Placement</button><button>Contact info</button><button data-k="msgs">Messages</button><button>Stays</button><button>Programs</button><button>Health</button><button>Funding</button><button>Account</button><button>Documents</button><button>School</button></div>
       <div class="a-sec on" id="k-tl"><div class="info">&#9432; Displaying relevant data from 06/12/2025 to 12/12/2027</div>
       <div class="tlw"><div class="etl" id="tlg"></div></div></div>
       
+<!-- KX:MSGS -->
+<div class="kx-pane a-sec" id="k-msgs"><div class="kx">
+  <div class="kx-note">&#9432; Messages between the child and approved contacts. Staff can read every message and nothing can be deleted. Sample data.</div>
+
+  <div class="kx-bar"><b>Approved contacts</b><span class="kx-sp"></span><button type="button" class="kx-link" data-msoon="Adding a contact">+ ADD CONTACT</button></div>
+  <div class="kx-wrap"><table class="kx-t"><thead><tr><th>Name</th><th>Relation</th><th>Messaging</th><th>Approved by</th><th></th></tr></thead><tbody id="msgCRows"></tbody></table></div>
+
+  <div class="kx-bar" style="margin-top:14px"><b id="msgWho">Conversation</b><span class="kx-sp"></span>
+    <span id="msgPick"></span>
+    <button type="button" class="kx-link" id="msgKid">&#9633; WHAT JORDAN SEES</button>
+    <button type="button" class="kx-link" data-msoon="Printing the conversation">&#9113; PRINT</button></div>
+  <div id="msgThread" class="kx-pad"></div>
+  <div class="m-send">
+    <input id="msgBox" type="text" placeholder="Write a message" aria-label="Write a message">
+    <button type="button" class="m-sendb" id="msgSend">SEND</button>
+    <button type="button" class="kx-link" data-msoon="Attaching a photo">ATTACH</button>
+  </div>
+  <div class="m-sendnote">Sent as <b>Ms. Ortiz (staff)</b>. The child and the contact both see it, and it cannot be deleted.</div>
+  <div class="kx-note" id="msgHours">&#9432; Messaging hours. Use the flag to mark a message for the case manager.</div>
+</div></div>
+
 <!-- KX:PROFILE -->
 <!-- KX:PLAN -->
 <div class="kx-pane a-sec" id="k-plan"><div class="kx">
@@ -989,7 +1011,7 @@ body.so header.top,body.so #side{display:none}
   /* ===== extra screens (layout A) ===== */
   (function(){
     var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-    var BUILT={tl:1,face:1,episodes:1,enroll:1,health:1,funding:1,account:1,sched:1,school:1,household:1,placement:1,plan:1,profile:1,family:1,contact:1,docs:1},KT={episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'},KEY={'Stays':'episodes','Programs':'enroll','Health':'health','Funding':'funding','Account':'account','Schedule':'sched','School':'school','Household':'household','Placement':'placement','Plan':'plan','Profile':'profile','Family':'family','Contact info':'contact','Contacts and visits':'contact','Documents':'docs'},HASH={tl:'timeline',face:'face',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'}; function tab(k){ $$('#ctabs button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
+    var BUILT={msgs:1,tl:1,face:1,episodes:1,enroll:1,health:1,funding:1,account:1,sched:1,school:1,household:1,placement:1,plan:1,profile:1,family:1,contact:1,docs:1},KT={msgs:'msgs',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'},KEY={'Messages':'msgs','Stays':'episodes','Programs':'enroll','Health':'health','Funding':'funding','Account':'account','Schedule':'sched','School':'school','Household':'household','Placement':'placement','Plan':'plan','Profile':'profile','Family':'family','Contact info':'contact','Contacts and visits':'contact','Documents':'docs'},HASH={msgs:'msgs',tl:'timeline',face:'face',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'}; function tab(k){ $$('#ctabs button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
       $$('.a-sec').forEach(function(x){x.classList.remove('on')}); var t=$('#k-'+(BUILT[k]?k:'other')); if(t) t.classList.add('on'); }
     $$('#ctabs button').forEach(function(b){ if(!b.dataset.k) b.dataset.k=KEY[b.textContent.trim()]||'x'; b.addEventListener('click',function(){ var k=b.dataset.k; if(HASH[k]){ if(location.hash==='#'+HASH[k]) tab(k); else location.hash='#'+HASH[k]; }  }); });
     function sync(){ var h=(location.hash||'#home').slice(1);
@@ -1875,6 +1897,108 @@ body.so header.top,body.so #side{display:none}
     },change:function(e){var k=e.target.dataset&&e.target.dataset.pm;if(k)PM[k]=e.target.checked}});
     if(m)m.draw();
   })();
+})();
+</script>
+<style>
+  /* Messages tab (layout A) */
+  #k-msgs .m-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--kx-line,#D5D5D5)}
+  #k-msgs .m-row:last-child{border-bottom:0}
+  #k-msgs .m-av{width:34px;height:34px;flex:0 0 auto}
+  #k-msgs .m-av svg{width:100%;height:100%;border-radius:50%;display:block}
+  #k-msgs .m-b{flex:1 1 auto;min-width:0}
+  #k-msgs .m-b .m-w{font-size:11.5px;color:#6b7280;font-weight:600;display:block;margin-bottom:2px}
+  #k-msgs .m-b .m-t{font-size:14px;line-height:1.4;color:#11161f;word-wrap:break-word}
+  #k-msgs .m-staff .m-t{background:#FBF0E3;border:1px solid var(--kx-acc,#E8791B);border-radius:8px;padding:6px 9px;display:inline-block}
+  #k-msgs .m-kid .m-t{background:var(--kx-sel,#E9EEF4);border-radius:8px;padding:6px 9px;display:inline-block}
+  #k-msgs .m-flag{border:1px solid #e3e5ea;background:#fff;border-radius:6px;cursor:pointer;padding:4px 8px;font-size:12px;color:#9aa1ad;flex:0 0 auto}
+  #k-msgs .m-flag.on{color:#d64545;border-color:#f3c9c9;background:#fff4f4}
+  #k-msgs .m-pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:var(--kx-ok,#DDEBD6);color:#2d6a2d}
+  #k-msgs .m-pick{border:1px solid #e3e5ea;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;color:#444}
+  #k-msgs .m-pick.on{background:#11161f;color:#fff;border-color:#11161f}
+  #k-msgs .kx-t td:last-child{white-space:nowrap;width:1%}
+  #k-msgs .m-send{display:flex;gap:8px;align-items:center;padding:10px 0 4px;border-top:1px solid var(--kx-line,#D5D5D5);margin-top:6px;flex-wrap:wrap}
+  #k-msgs .m-send input{flex:1 1 260px;min-width:0;border:1px solid var(--kx-line,#D5D5D5);border-radius:6px;padding:9px 11px;font:14px inherit;color:#11161f;background:#fff}
+  #k-msgs .m-send input:focus{outline:2px solid var(--kx-link,#1B64A8);outline-offset:-1px}
+  #k-msgs .m-sendb{border:0;border-radius:6px;background:var(--kx-btn,#015598);color:#fff;padding:10px 18px;font:700 13px/1 inherit;cursor:pointer;letter-spacing:.03em}
+  #k-msgs .m-sendnote{font-size:12px;color:#6b7280;padding:2px 0 4px}
+  #k-msgs .m-new{animation:mfade .6s ease}
+  @keyframes mfade{from{background:#fff8d6}to{background:transparent}}
+  #k-msgs .kx-t td:last-child .kx-link{white-space:nowrap}
+</style>
+<script>
+(function(){
+  var D=window.IMPACT; if(!D) return;
+  var $=function(s){return document.querySelector(s)};
+  var pane=$('#k-msgs'); if(!pane) return;
+  var cur=D.contacts[0] ? D.contacts[0].id : null;
+
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function drawContacts(){
+    $('#msgCRows').innerHTML = D.contacts.filter(function(c){return c.kind!=='staff'}).map(function(c){
+      return '<tr><td><b>'+esc(c.person)+'</b></td><td>'+esc(c.relation)+'</td>'+
+        '<td>'+(c.messaging?'<span class="m-pill">On</span>':'Off')+'</td>'+
+        '<td>'+esc(c.approvedBy)+'</td>'+
+        '<td style="text-align:right"><button type="button" class="kx-link" data-msoon="Turning messaging off">TURN OFF</button></td></tr>';
+    }).join('');
+  }
+
+  function drawPick(){
+    $('#msgPick').innerHTML = D.contacts.map(function(c){
+      return '<button type="button" class="m-pick'+(c.id===cur?' on':'')+'" data-mpick="'+c.id+'">'+esc(c.name).toUpperCase()+(c.kind==='staff'?' (STAFF)':'')+'</button>';
+    }).join('');
+  }
+
+  function drawThread(){
+    var c=D.contacts.filter(function(x){return x.id===cur})[0]; if(!c) return;
+    $('#msgWho').textContent='Conversation with '+c.name+' · '+c.person;
+    $('#msgKid').innerHTML='□ WHAT '+D.kid.first.toUpperCase()+' SEES';
+    var box=$('#msgBox'); if(box) box.placeholder='Write a message to '+c.person;
+    $('#msgThread').innerHTML=(D.threads[cur]||[]).map(function(m,i){
+      var cls = m.from==='staff' ? 'm-staff' : (m.from==='kid' ? 'm-kid' : '');
+      return '<div class="m-row '+cls+'">'+
+        '<span class="m-av">'+D.avatar(m.who,'#9fb4d6')+'</span>'+
+        '<span class="m-b"><span class="m-w">'+esc(m.who)+' · '+esc(m.when)+'</span>'+
+        '<span class="m-t">'+esc(m.text)+'</span></span>'+
+        '<button type="button" class="m-flag'+(m.flagged?' on':'')+'" data-mflag="'+i+'" title="Flag for the case manager">⚑</button>'+
+      '</div>';
+    }).join('') || '<p style="color:#6b7280;font-size:14px">No messages yet.</p>';
+    $('#msgHours').innerHTML='ℹ Staff can read every message and nothing can be deleted. Messaging hours '+D.hours+'. Use ⚑ to flag a message for the case manager.';
+  }
+
+  function sendNow(){
+    var box=$('#msgBox'); if(!box) return;
+    var t=(box.value||'').trim(); if(!t) return;
+    D.addMessage(cur, {from:'staff', who:'Ms. Ortiz (staff)', when:D.now(), text:t, flagged:false});
+    box.value=''; drawThread();
+    var rows=document.querySelectorAll('#msgThread .m-row');
+    if(rows.length){ rows[rows.length-1].classList.add('m-new'); rows[rows.length-1].scrollIntoView({block:'nearest'}); }
+  }
+
+  function draw(){ drawContacts(); drawPick(); drawThread(); }
+  draw();
+
+  pane.addEventListener('keydown',function(e){
+    if(e.target && e.target.id==='msgBox' && e.key==='Enter'){ e.preventDefault(); sendNow(); }
+  });
+
+  pane.addEventListener('click',function(e){
+    if(e.target.closest('#msgSend')){ sendNow(); return; }
+    var p=e.target.closest('[data-mpick]');
+    if(p){ cur=p.getAttribute('data-mpick'); drawPick(); drawThread(); return; }
+
+    var f=e.target.closest('[data-mflag]');
+    if(f){ var i=+f.getAttribute('data-mflag'), t=D.threads[cur][i];
+           t.flagged=!t.flagged; drawThread(); return; }
+
+    if(e.target.closest('#msgKid')){ window.open('kid.html?open='+cur,'_blank'); return; }
+
+    var s=e.target.closest('[data-msoon]');
+    if(s){
+      if(window.__mm) window.__mm.open('<h4>Not built yet</h4><p>'+s.getAttribute('data-msoon')+' is not built yet.</p><p style="text-align:right"><button type="button" class="kx-link" data-c>OK</button></p>');
+      else alert(s.getAttribute('data-msoon')+' is not built yet.');
+    }
+  });
 })();
 </script>
 </body>
