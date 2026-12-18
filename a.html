@@ -584,6 +584,7 @@ body.so header.top,body.so #side{display:none}
 <div class="shell" id="shell">
   <aside class="side" id="side">
     <div style="display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-bottom:1px solid #4a4a4d"><b style="width:28px;height:28px;border-radius:6px;background:#015598;color:#fff;display:grid;place-items:center;font-size:13px;flex:none">PI</b><span style="font-size:13px;font-weight:700;white-space:nowrap">Project Impact</span></div>
+    <div style="padding:4px 12px;border-bottom:1px solid #4a4a4d;display:flex;align-items:center;gap:6px"><label style="font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#aaa;white-space:nowrap">Role:</label><select id="roleSwitch" style="flex:1;font-size:11px;padding:2px 4px;border:1px solid #555;background:#3a3a3d;color:#fff;border-radius:3px"><option value="staff">Staff</option><option value="casemanager">Case Manager</option><option value="leader" selected>Leader</option></select></div>
     <a href="#home" data-p="home" title="Home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18L14 8l-4 6-2-3z"/></svg><span>Home</span></a>
     <a href="#beds" data-p="beds" title="Placements"><svg class="i" viewBox="0 0 24 24"><path d="M3 18V6h2v7h14a3 3 0 013 3v2h-2v-2H5v2zm5-6a2 2 0 110-4 2 2 0 010 4z"/></svg><span>Placements</span></a>
     <a href="#timeline" data-p="timeline" title="Clients"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zM16 14c3 0 6 1.5 6 5h-4c0-2-1-3.5-2-5z"/></svg><span>Clients</span></a>
@@ -1026,7 +1027,33 @@ body.so header.top,body.so #side{display:none}
     <section id="p-audit"><div class="rp" id="ec-audit"></div></section>
     <section id="p-ccd"><div class="rp" id="ec-ccd"></div></section>
     <section id="p-statereport"><div class="rp" id="ec-statereport"></div></section>
-    <section id="p-config"><div class="rp" id="ec-config"></div></section>
+    <section id="p-config"><div class="rp" id="ec-config">
+      <div class="kx-note" style="background:#e3eef8;color:#345;text-align:center;padding:5px 10px;margin-bottom:10px">&#9432; Configuration &mdash; manage users, roles and events. Leader access only.</div>
+      <div class="htabs" id="cfgTabs"><button class="on" data-ct="users">Users</button><button data-ct="roles">Roles &amp; Access</button><button data-ct="events">Events / Calendar</button></div>
+
+      <!-- TAB 1: USERS -->
+      <div id="cfg-users">
+        <div class="rp-box"><h4>User Management</h4><div class="rp-pad">
+          <button type="button" class="rp-btn" id="cfgAddUser">+ ADD USER</button>
+          <div class="rp-wr" style="margin-top:8px"><table class="rp-t"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th style="width:180px"></th></tr></thead><tbody id="cfgUserRows"></tbody></table></div>
+        </div></div>
+      </div>
+
+      <!-- TAB 2: ROLES & ACCESS -->
+      <div id="cfg-roles" style="display:none">
+        <div style="margin-bottom:8px"><button type="button" class="rp-btn" id="cfgAddRole">+ ADD ROLE</button> <button type="button" class="rp-btn g" id="cfgResetRoles">RESET TO DEFAULTS</button> <button type="button" class="rp-btn" id="cfgSaveRoles" style="background:#015598;color:#fff">SAVE CHANGES</button></div>
+        <div id="cfgRoleCards"></div>
+      </div>
+
+      <!-- TAB 3: EVENTS / CALENDAR -->
+      <div id="cfg-events" style="display:none">
+        <div class="rp-box"><h4>Events / Calendar</h4><div class="rp-pad">
+          <button type="button" class="rp-btn" id="cfgAddEvent">+ ADD EVENT</button>
+          <div class="rp-wr" style="margin-top:8px"><table class="rp-t"><thead><tr><th>Event Name</th><th>Date</th><th>Time</th><th>Location</th><th>Type</th><th>Notes</th><th style="width:100px"></th></tr></thead><tbody id="cfgEventRows"></tbody></table></div>
+        </div></div>
+      </div>
+
+    </div></section>
     <section id="p-inbox"><div class="rp"><div class="kx-note" style="background:#e3eef8;color:#345;text-align:center;padding:5px 10px;margin-bottom:10px">&#9432; Inbox. Messages from staff and families. Sample data only.</div>
       <div class="rp-wrap"><div class="rp-box rp-fold" id="ibF"><h4>Messages</h4></div>
       <div class="rp-box"><h4 id="ibT">Inbox</h4><div class="rp-pad"><button type="button" class="rp-btn" id="ibNew">COMPOSE</button> <button type="button" class="rp-btn g" id="ibArc">ARCHIVE SELECTED</button>
@@ -1280,7 +1307,7 @@ body.so header.top,body.so #side{display:none}
       var t=e.target; if(!t.closest)return; if(t.closest('.nb-ov,.wt-tip,.wt-overlay,.wt-spot,.help-panel,.mm-ov,.kx-ov'))return;
       var el=t.closest('button,a,[role=button],.pl,.ekrest,svg'); if(!el)return;
       if(el.closest('label,.fm-tg'))return;
-      if(el.closest('#k-homevisits,#k-contactlog,#k-staffmsg,#p-safetyplan,#p-projectsafe,#p-note,.vnTpl,[data-hva],[data-tpl],.cp-tabs,.cp-sec,.kx-primary,.rp-btn,.kx-link,.kx-secondary'))return;
+      if(el.closest('#k-homevisits,#k-contactlog,#k-staffmsg,#p-safetyplan,#p-projectsafe,#p-note,#p-config,.vnTpl,[data-hva],[data-tpl],.cp-tabs,.cp-sec,.kx-primary,.rp-btn,.kx-link,.kx-secondary'))return;
       var side=el.closest('#side a'); if(side){var nm=side.textContent.trim(); if(NOTBUILT[nm]){e.preventDefault();say(side)} return}
       if(el.tagName==='A'&&el.dataset.p)return;if(el.classList.contains('on'))return;
       if(el.tagName==='A'&&el.getAttribute('href')&&el.getAttribute('href').charAt(0)==='#'&&el.getAttribute('href')!==H)return;
@@ -2695,6 +2722,273 @@ document.addEventListener('click',function(e){
 });
 /* Escape to exit */
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(wg)endWalk();else if(panel.classList.contains('open'))close()}});
+
+})();
+</script>
+
+<!-- ===== CONFIGURATION: Users, Roles & Access, Events ===== -->
+<script>
+(function(){
+  /* ---- Data ---- */
+  var SIDEBAR_ITEMS = [
+    {id:'home',label:'Home'},{id:'beds',label:'Placements'},{id:'timeline',label:'Clients'},
+    {id:'services',label:'Services'},{id:'forms',label:'Forms'},{id:'families',label:'Families'},
+    {id:'groups',label:'Groups'},{id:'meds',label:'Medications'},{id:'note',label:'Notes'},
+    {id:'reports',label:'Reports'},{id:'safetyplan',label:'Safety Plans'},{id:'config',label:'Configuration'}
+  ];
+  var KID_TABS = [
+    'Plan','Timeline','Face sheet','Profile','Family','Contact info',
+    'Messages','Health','Documents','Home Visits','Contact Log','Staff Messages'
+  ];
+  var ROLE_DEFAULTS = {
+    'Staff':       {sidebar:['home','beds','timeline','services','forms','families','groups','meds','note','reports','safetyplan'], kids:KID_TABS.slice()},
+    'Case Manager':{sidebar:['home','timeline','forms','families','note','reports','safetyplan'], kids:KID_TABS.slice()},
+    'Leader':      {sidebar:SIDEBAR_ITEMS.map(function(s){return s.id}), kids:KID_TABS.slice()}
+  };
+  var roles = JSON.parse(JSON.stringify(ROLE_DEFAULTS));
+
+  var users = [
+    {name:'Ms. Ortiz',  email:'d.ortiz@projectimpact.org',  role:'Staff',        status:'Active',   login:'12/18/2026'},
+    {name:'Mr. Bell',   email:'t.bell@projectimpact.org',   role:'Staff',        status:'Active',   login:'12/17/2026'},
+    {name:'Ms. Reed',   email:'s.reed@projectimpact.org',   role:'Case Manager', status:'Active',   login:'12/18/2026'},
+    {name:'Ms. Grant',  email:'l.grant@example.com',        role:'Case Manager', status:'Active',   login:'12/15/2026'},
+    {name:'Mr. Davis',  email:'j.davis@projectimpact.org',  role:'Leader',       status:'Active',   login:'12/18/2026'},
+    {name:'Ms. Kim',    email:'a.kim@projectimpact.org',    role:'Staff',        status:'Disabled', login:'11/30/2026'}
+  ];
+
+  var events = [
+    {name:'Staff Training - CPR Recert',date:'01/15/2027',time:'9:00 AM',  loc:'Main Office',      type:'Training',     notes:''},
+    {name:'DCS Quarterly Review',       date:'01/22/2027',time:'2:00 PM',  loc:'Conference Room',  type:'Inspection',   notes:''},
+    {name:'Family Visit - Marcus J.',   date:'12/20/2026',time:'4:00 PM',  loc:'Visitation Room',  type:'Family Visit', notes:''},
+    {name:'Team Meeting',               date:'12/19/2026',time:'10:00 AM', loc:'Staff Lounge',     type:'Meeting',      notes:''},
+    {name:'Court Hearing - Alyssa T.',  date:'01/10/2027',time:'1:30 PM',  loc:'Juvenile Court',   type:'Court Date',   notes:''}
+  ];
+
+  var EVENT_TYPES = ['Meeting','Training','Court Date','Family Visit','Inspection','Other'];
+
+  var esc = function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+  var m = function(){return window.__mm};
+
+  /* ---- Tab switching ---- */
+  var cfgTabs = document.getElementById('cfgTabs');
+  if(cfgTabs) cfgTabs.addEventListener('click',function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var tab = b.getAttribute('data-ct'); if(!tab) return;
+    [].forEach.call(cfgTabs.children,function(c){c.classList.toggle('on',c===b)});
+    ['users','roles','events'].forEach(function(t){
+      var el = document.getElementById('cfg-'+t);
+      if(el) el.style.display = (t===tab)?'':'none';
+    });
+  });
+
+  /* ---- USERS TAB ---- */
+  function renderUsers(){
+    var tb = document.getElementById('cfgUserRows'); if(!tb) return;
+    tb.innerHTML = users.map(function(u,i){
+      var dis = u.status==='Disabled';
+      return '<tr style="'+(dis?'opacity:.5':'')+'">'
+        +'<td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.role)+'</td>'
+        +'<td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(dis?'#c33':'#2a2')+'"></span> '+esc(u.status)+'</td>'
+        +'<td>'+esc(u.login)+'</td>'
+        +'<td><button type="button" class="rp-btn" data-ue="'+i+'">Edit</button> '
+        +'<button type="button" class="rp-btn g" data-ut="'+i+'">'+(dis?'Enable':'Disable')+'</button> '
+        +'<button type="button" class="rp-btn g" data-ur="'+i+'">Reset Pwd</button></td></tr>';
+    }).join('');
+  }
+  renderUsers();
+
+  function roleOpts(sel){
+    return Object.keys(roles).map(function(r){return '<option'+(r===sel?' selected':'')+'>'+esc(r)+'</option>'}).join('');
+  }
+
+  function userModal(title,u){
+    m().open('<h3>'+title+'</h3>'
+      +'<div class="rp-f"><label>Name *</label><input id="cuN" value="'+esc(u?u.name:'')+'"></div>'
+      +'<div class="rp-f"><label>Email *</label><input id="cuE" value="'+esc(u?u.email:'')+'"></div>'
+      +'<div class="rp-f"><label>Role *</label><select id="cuR">'+roleOpts(u?u.role:'Staff')+'</select></div>'
+      +(u?'':'<div class="rp-f"><label>Temporary Password *</label><input id="cuP" type="password" value="temp1234"></div>')
+      +'<p class="mm-err" id="cuErr"></p>'
+      +'<div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="cuSave">SAVE</button></div>');
+  }
+
+  document.getElementById('cfgAddUser').addEventListener('click',function(){
+    userModal('Add User',null);
+    document.getElementById('cuSave').addEventListener('click',function(){
+      var n=document.getElementById('cuN').value.trim(), e=document.getElementById('cuE').value.trim();
+      if(!n||!e){document.getElementById('cuErr').textContent='Name and email required.';return}
+      users.push({name:n,email:e,role:document.getElementById('cuR').value,status:'Active',login:'—'});
+      m().close(); renderUsers();
+    });
+  });
+
+  document.getElementById('cfg-users').addEventListener('click',function(e){
+    var b=e.target.closest('[data-ue]');
+    if(b){
+      var i=+b.getAttribute('data-ue'),u=users[i];
+      userModal('Edit User',u);
+      document.getElementById('cuSave').addEventListener('click',function(){
+        var n=document.getElementById('cuN').value.trim(), em=document.getElementById('cuE').value.trim();
+        if(!n||!em){document.getElementById('cuErr').textContent='Name and email required.';return}
+        u.name=n; u.email=em; u.role=document.getElementById('cuR').value;
+        m().close(); renderUsers();
+      });
+      return;
+    }
+    var t=e.target.closest('[data-ut]');
+    if(t){
+      var i=+t.getAttribute('data-ut');
+      users[i].status = users[i].status==='Active'?'Disabled':'Active';
+      renderUsers(); return;
+    }
+    var r=e.target.closest('[data-ur]');
+    if(r){
+      m().open('<h3>Reset Password</h3><p>Temporary password has been reset for <b>'+esc(users[+r.getAttribute('data-ur')].name)+'</b>.</p><p>New temporary password: <code>temp1234</code></p><div class="mm-foot"><button type="button" data-c="1">OK</button></div>');
+    }
+  });
+
+  /* ---- ROLES & ACCESS TAB ---- */
+  function renderRoles(){
+    var c = document.getElementById('cfgRoleCards'); if(!c) return;
+    c.innerHTML = Object.keys(roles).map(function(rn){
+      var rd = roles[rn];
+      var sideChecks = SIDEBAR_ITEMS.map(function(s){
+        var chk = rd.sidebar.indexOf(s.id)!==-1;
+        return '<label style="display:inline-flex;align-items:center;gap:3px;width:140px;margin:2px 0"><input type="checkbox" data-role="'+esc(rn)+'" data-sid="'+s.id+'"'+(chk?' checked':'')+'>'+esc(s.label)+'</label>';
+      }).join('');
+      var kidChecks = KID_TABS.map(function(kt){
+        var chk = rd.kids.indexOf(kt)!==-1;
+        return '<label style="display:inline-flex;align-items:center;gap:3px;width:140px;margin:2px 0"><input type="checkbox" data-role="'+esc(rn)+'" data-kid="'+esc(kt)+'"'+(chk?' checked':'')+'>'+esc(kt)+'</label>';
+      }).join('');
+      return '<div class="rp-box" style="margin-bottom:10px"><h4>'+esc(rn)+'</h4><div class="rp-pad">'
+        +'<p style="margin:0 0 4px;font-weight:700;font-size:11px">Sidebar Screens</p>'
+        +'<div style="display:flex;flex-wrap:wrap">'+sideChecks+'</div>'
+        +'<p style="margin:8px 0 4px;font-weight:700;font-size:11px">Kid File Tabs</p>'
+        +'<div style="display:flex;flex-wrap:wrap">'+kidChecks+'</div>'
+        +'</div></div>';
+    }).join('');
+  }
+  renderRoles();
+
+  document.getElementById('cfgSaveRoles').addEventListener('click',function(){
+    /* read checkboxes back into roles */
+    var boxes = document.querySelectorAll('#cfgRoleCards input[type=checkbox]');
+    /* clear first */
+    Object.keys(roles).forEach(function(rn){roles[rn]={sidebar:[],kids:[]}});
+    [].forEach.call(boxes,function(cb){
+      var rn=cb.getAttribute('data-role');
+      if(cb.getAttribute('data-sid')&&cb.checked) roles[rn].sidebar.push(cb.getAttribute('data-sid'));
+      if(cb.getAttribute('data-kid')&&cb.checked) roles[rn].kids.push(cb.getAttribute('data-kid'));
+    });
+    applyRole(document.getElementById('roleSwitch').value);
+    m().open('<h3>Saved</h3><p>Role permissions have been updated.</p><div class="mm-foot"><button type="button" data-c="1">OK</button></div>');
+  });
+
+  document.getElementById('cfgResetRoles').addEventListener('click',function(){
+    roles = JSON.parse(JSON.stringify(ROLE_DEFAULTS));
+    renderRoles();
+    applyRole(document.getElementById('roleSwitch').value);
+    m().open('<h3>Reset</h3><p>All roles have been reset to defaults.</p><div class="mm-foot"><button type="button" data-c="1">OK</button></div>');
+  });
+
+  document.getElementById('cfgAddRole').addEventListener('click',function(){
+    m().open('<h3>Add Role</h3>'
+      +'<div class="rp-f"><label>Role Name *</label><input id="crN"></div>'
+      +'<div class="rp-f"><label>Description</label><input id="crD"></div>'
+      +'<p class="mm-err" id="crErr"></p>'
+      +'<div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="crSave">CREATE</button></div>');
+    document.getElementById('crSave').addEventListener('click',function(){
+      var n=document.getElementById('crN').value.trim();
+      if(!n){document.getElementById('crErr').textContent='Role name required.';return}
+      if(roles[n]){document.getElementById('crErr').textContent='Role already exists.';return}
+      roles[n]={sidebar:['home'],kids:KID_TABS.slice()};
+      m().close(); renderRoles();
+      /* add to role switcher */
+      var sw=document.getElementById('roleSwitch');
+      var o=document.createElement('option');o.value=n.toLowerCase().replace(/\s+/g,'');o.textContent=n;
+      sw.appendChild(o);
+    });
+  });
+
+  /* ---- EVENTS / CALENDAR TAB ---- */
+  function renderEvents(){
+    var tb = document.getElementById('cfgEventRows'); if(!tb) return;
+    tb.innerHTML = events.map(function(ev,i){
+      return '<tr><td>'+esc(ev.name)+'</td><td>'+esc(ev.date)+'</td><td>'+esc(ev.time)+'</td>'
+        +'<td>'+esc(ev.loc)+'</td><td>'+esc(ev.type)+'</td><td>'+esc(ev.notes||'—')+'</td>'
+        +'<td><button type="button" class="rp-btn" data-eve="'+i+'">Edit</button> '
+        +'<button type="button" class="rp-btn g" data-evd="'+i+'">Delete</button></td></tr>';
+    }).join('');
+  }
+  renderEvents();
+
+  function eventTypeOpts(sel){
+    return EVENT_TYPES.map(function(t){return '<option'+(t===sel?' selected':'')+'>'+t+'</option>'}).join('');
+  }
+
+  function eventModal(title,ev){
+    m().open('<h3>'+title+'</h3>'
+      +'<div class="rp-f"><label>Event Name *</label><input id="ceN" value="'+esc(ev?ev.name:'')+'"></div>'
+      +'<div class="rp-f"><label>Date *</label><input id="ceD" value="'+esc(ev?ev.date:'')+'" placeholder="MM/DD/YYYY"></div>'
+      +'<div class="rp-f"><label>Time *</label><input id="ceT" value="'+esc(ev?ev.time:'')+'" placeholder="HH:MM AM"></div>'
+      +'<div class="rp-f"><label>Location</label><input id="ceL" value="'+esc(ev?ev.loc:'')+'"></div>'
+      +'<div class="rp-f"><label>Type *</label><select id="ceTy">'+eventTypeOpts(ev?ev.type:'Meeting')+'</select></div>'
+      +'<div class="rp-f"><label>Notes</label><input id="ceNo" value="'+esc(ev?ev.notes:'')+'"></div>'
+      +'<p class="mm-err" id="ceErr"></p>'
+      +'<div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="ceSave">SAVE</button></div>');
+  }
+
+  document.getElementById('cfgAddEvent').addEventListener('click',function(){
+    eventModal('Add Event',null);
+    document.getElementById('ceSave').addEventListener('click',function(){
+      var n=document.getElementById('ceN').value.trim(),d=document.getElementById('ceD').value.trim(),t=document.getElementById('ceT').value.trim();
+      if(!n||!d||!t){document.getElementById('ceErr').textContent='Name, date and time required.';return}
+      events.push({name:n,date:d,time:t,loc:document.getElementById('ceL').value.trim(),type:document.getElementById('ceTy').value,notes:document.getElementById('ceNo').value.trim()});
+      m().close(); renderEvents();
+    });
+  });
+
+  document.getElementById('cfg-events').addEventListener('click',function(e){
+    var ed=e.target.closest('[data-eve]');
+    if(ed){
+      var i=+ed.getAttribute('data-eve'),ev=events[i];
+      eventModal('Edit Event',ev);
+      document.getElementById('ceSave').addEventListener('click',function(){
+        var n=document.getElementById('ceN').value.trim(),d=document.getElementById('ceD').value.trim(),t=document.getElementById('ceT').value.trim();
+        if(!n||!d||!t){document.getElementById('ceErr').textContent='Name, date and time required.';return}
+        ev.name=n; ev.date=d; ev.time=t; ev.loc=document.getElementById('ceL').value.trim();
+        ev.type=document.getElementById('ceTy').value; ev.notes=document.getElementById('ceNo').value.trim();
+        m().close(); renderEvents();
+      });
+      return;
+    }
+    var dl=e.target.closest('[data-evd]');
+    if(dl){
+      var i=+dl.getAttribute('data-evd');
+      m().open('<h3>Delete Event</h3><p>Delete <b>'+esc(events[i].name)+'</b>?</p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="ceDelOk">DELETE</button></div>');
+      document.getElementById('ceDelOk').addEventListener('click',function(){
+        events.splice(i,1); m().close(); renderEvents();
+      });
+    }
+  });
+
+  /* ---- ROLE SWITCHER (sidebar filtering) ---- */
+  var ROLE_MAP = {staff:'Staff', casemanager:'Case Manager', leader:'Leader'};
+
+  function applyRole(val){
+    var rn = ROLE_MAP[val] || val;
+    var rd = roles[rn]; if(!rd) rd = roles['Leader'];
+    var side = document.getElementById('side');
+    [].forEach.call(side.querySelectorAll('a[data-p]'),function(a){
+      var p = a.getAttribute('data-p');
+      a.style.display = rd.sidebar.indexOf(p)!==-1 ? '' : 'none';
+    });
+  }
+
+  var sw = document.getElementById('roleSwitch');
+  if(sw){
+    sw.addEventListener('change',function(){applyRole(this.value)});
+    applyRole(sw.value);
+  }
 
 })();
 </script>
