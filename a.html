@@ -34,15 +34,21 @@ svg.s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* ------- shell ------- */
 .shell{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);min-height:calc(100vh - 46px)}
 .side{background:var(--side);color:#fff;display:flex;flex-direction:column}
-.side a{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;white-space:nowrap}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;white-space:nowrap;position:relative}
 .side a svg{color:var(--ic)}
 .side a:hover{background:#444447}
+.side a:hover::after{content:attr(title);position:absolute;left:100%;top:50%;transform:translateY(-50%);background:#222;color:#fff;font-size:12px;padding:4px 10px;border-radius:4px;white-space:nowrap;z-index:50;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.4);margin-left:6px}
+.side a span ~ *{} /* tooltip shows even when label is visible; hide it when sidebar is expanded */
+.shell:not(.c) .side a:hover::after{display:none}
 .side a.on{background:var(--side-on)}
 .side a.on svg{color:var(--orange)}
 .side .grow{flex:1}
 .side button.col{background:none;border:0;border-top:1px solid #4a4a4d;color:#ddd;display:flex;align-items:center;gap:10px;padding:11px 14px;text-align:left}
+@media (min-width:901px){.shell:not(.c) .side button.col{display:none}}
 .shell.c{grid-template-columns:52px minmax(0,1fr)}
-.shell.c .side a span,.shell.c .side button span{display:none}
+.shell.c .side a span,.shell.c .side button span,.shell.c .side .grow ~ a span{display:none}
+.shell.c .side > div:first-child span{display:none}
+.shell.c .side > div:first-child{justify-content:center;padding:10px 0}
 .shell.c .side a,.shell.c .side button.col{justify-content:center;padding-left:0;padding-right:0}
 .shell.c ~ x{}
 .main{min-width:0;position:relative}
@@ -205,8 +211,10 @@ svg.s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 @media (max-width:900px){
   .shell{grid-template-columns:52px minmax(0,1fr)}
-  .shell .side a span,.shell .side button span{display:none}
+  .shell .side a span,.shell .side button span,.shell .side > div:first-child span{display:none}
   .shell .side a,.shell .side button.col{justify-content:center;padding-left:0;padding-right:0}
+  .shell .side > div:first-child{justify-content:center;padding:10px 0}
+  .side button.col{display:none!important}
   .logo{width:auto;min-width:0}
 }
 @media (max-width:600px){.agency{order:3;flex:1 1 100%;text-align:left;padding:0 16px 6px}}
@@ -301,6 +309,10 @@ svg.s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nsec .in{min-height:22px;font-size:10.5px;border:0;border-bottom:1px solid #A9A9A9;border-radius:0;padding:2px 6px}
 .nsec textarea{font-size:11px;min-height:100px;border-radius:0}
 #p-note .pn{margin-bottom:0}
+.vnSec{display:none}.vnSec.on{display:block}
+.vnTpl{opacity:.7;font-size:10.5px!important;padding:4px 10px!important}.vnTpl.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px currentColor}
+.vnArea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:3px;padding:8px;font:inherit;font-size:11px;resize:vertical}
+.vnIn{font-size:11px}
 @media (max-width:640px){.nsec{grid-template-columns:minmax(0,1fr)}}
 
 body.portal .top,body.portal .side{display:none!important}
@@ -509,6 +521,48 @@ body.so header.top,body.so #side{display:none}
 .kx-main,.kx-card,.kx-fam,.kx-con,.kx-pane{min-width:0;max-width:100%}
 .kx-c2{overflow-wrap:anywhere}.kx-tabs{flex-wrap:wrap}
 @media (max-width:900px){.kx-t thead{display:none}.kx-t,.kx-t tbody{display:block;width:100%}.kx-t tr{display:block;position:relative;padding:6px 40px 6px 4px;border-bottom:1px solid var(--kx-row)}.kx-t td{display:inline-block;border:0;padding:2px 6px;vertical-align:middle;width:auto!important}.kx-t td:last-child{position:absolute;right:2px;top:6px;width:auto}.kx-t td[colspan]{display:block}}
+
+/* ===== Help panel ===== */
+.help-panel{position:fixed;right:0;top:46px;width:380px;height:calc(100vh - 46px);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:90;box-shadow:-4px 0 20px rgba(0,0,0,.15);overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.help-panel.open{transform:translateX(0)}
+.help-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.1);background:rgba(1,85,152,.9);backdrop-filter:blur(8px);color:#fff;flex:none}
+.help-head h3{margin:0;font-size:14px;flex:1}
+.help-x{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
+.help-search{width:100%;border:1px solid #bbb;border-radius:4px;padding:7px 10px;font:inherit;font-size:12px;margin:0}
+.help-search:focus{outline:2px solid #015598;border-color:#015598}
+.help-body{flex:1;overflow-y:auto;padding:0}
+.help-cat{background:rgba(240,240,240,.85);padding:6px 14px;font-size:10.5px;font-weight:700;color:#015598;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:1}
+.help-item{border-bottom:1px solid #eee;padding:10px 14px}
+.help-title{font-size:12px;font-weight:600;color:#222;margin:0 0 6px}
+.help-btns{display:flex;gap:8px}
+.help-btn{font:inherit;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:3px;cursor:pointer;letter-spacing:.2px;border:1px solid}
+.help-btn.steps{background:#fff;color:#015598;border-color:#015598}
+.help-btn.steps:hover{background:#E8F1F8}
+.help-btn.walk{background:#E8791B;color:#fff;border-color:#E8791B}
+.help-btn.walk:hover{background:#d06a10}
+.help-steps{display:none;margin-top:8px;padding:0;list-style:none;counter-reset:hs}
+.help-steps.open{display:block}
+.help-step{counter-increment:hs;padding:6px 0 6px 28px;position:relative;font-size:11.5px;color:#333;border-bottom:1px dashed #eee}
+.help-step:last-child{border-bottom:0}
+.help-step::before{content:counter(hs);position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;background:#015598;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.help-empty{padding:20px 14px;text-align:center;color:#888;font-size:12px}
+.help-pop{padding:10px 14px;font-size:11px;color:#555;border-bottom:1px solid #eee;font-style:italic}
+@media(max-width:500px){.help-panel{width:100%}}
+
+/* ===== Walkthrough ===== */
+.wt-overlay{position:fixed;inset:0;z-index:95;pointer-events:none}
+.wt-spot{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);z-index:96;transition:top .35s ease,left .35s ease,width .35s ease,height .35s ease;pointer-events:none}
+.wt-tip{position:fixed;z-index:97;background:#fff;border:2px solid #015598;border-radius:8px;padding:14px 16px;max-width:320px;min-width:220px;box-shadow:0 4px 20px rgba(0,0,0,.25);font-size:12.5px;color:#222;line-height:1.45}
+.wt-tip::before{content:"";position:absolute;width:12px;height:12px;background:#fff;border:2px solid #015598;transform:rotate(45deg)}
+.wt-tip.above::before{bottom:-8px;left:24px;border-top:0;border-left:0}
+.wt-tip.below::before{top:-8px;left:24px;border-bottom:0;border-right:0}
+.wt-text{margin:0 0 10px}
+.wt-nav{display:flex;align-items:center;gap:8px}
+.wt-counter{flex:1;font-size:10.5px;color:#888;font-weight:600}
+.wt-exit{background:#fff;color:#666;border:1px solid #ccc;padding:4px 12px;border-radius:3px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.wt-exit:hover{background:#f4f4f4}
+.wt-next{background:#015598;color:#fff;border:1px solid #015598;padding:4px 14px;border-radius:3px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.wt-next:hover{background:#0a4a82}
 </style>
 </head>
 <body>
@@ -529,26 +583,21 @@ body.so header.top,body.so #side{display:none}
 
 <div class="shell" id="shell">
   <aside class="side" id="side">
-    <a href="#home" data-p="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18L14 8l-4 6-2-3z"/></svg><span>Home</span></a>
-    <a href="#beds" data-p="beds"><svg class="i" viewBox="0 0 24 24"><path d="M3 18V6h2v7h14a3 3 0 013 3v2h-2v-2H5v2zm5-6a2 2 0 110-4 2 2 0 010 4z"/></svg><span>Placements</span></a>
-    <a href="#timeline" data-p="timeline"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zM16 14c3 0 6 1.5 6 5h-4c0-2-1-3.5-2-5z"/></svg><span>Clients</span></a>
-    <a href="#eligibility" data-p="eligibility"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zm-1 12l6-6-1.400-1.400L11 12.200 8.400 9.600 7 11z"/></svg><span>Eligibility</span></a>
-    <a href="#services" data-p="services"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.500h16v3H4zM4 16h10v3H4z"/></svg><span>Services</span></a>
-    <a href="#cpay" data-p="cpay"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v12H3zm9 2a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Client Payments</span></a>
-    <a href="#remit" data-p="remit"><svg class="i" viewBox="0 0 24 24"><path d="M11 3h2v8h3l-4 5-4-5h3zM4 17h16v4H4z"/></svg><span>Remittances</span></a>
-    <a href="#claims" data-p="claims"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zm2 8h8v1.500H8zm0 3.500h8V16H8z"/></svg><span>Claims</span></a>
-    <a href="#audit" data-p="audit"><svg class="i" viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.600 11.200l5 5-1.400 1.400-5-5A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg><span>Audit Search</span></a>
-    <a href="#ccd" data-p="ccd"><svg class="i" viewBox="0 0 24 24"><path d="M11 20v-9H8l4-6 4 6h-3v9zM4 2h16v2H4z"/></svg><span>CCD Export</span></a>
-    <a href="#forms" data-p="forms"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zm4 4v2h8V8zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg><span>Forms</span></a>
-    <a href="#statereport" data-p="statereport"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V4h2v16zm4 0V9h2v11zm4 0V6h2v14zm4 0v-8h2v8z"/></svg><span>State Reporting</span></a>
-    <a href="#config" data-p="config"><svg class="i" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm-1-6h2l.5 3 2 1 2.700-1.500 1.400 1.400L18 8.500l1 2 3 .5v2l-3 .5-1 2 1.600 2.600-1.400 1.400-2.700-1.500-2 1-.5 3h-2l-.5-3-2-1-2.700 1.500-1.400-1.400L6 15.500l-1-2-3-.5v-2l3-.5 1-2L4.400 5.400 5.800 4l2.700 1.500 2-1z"/></svg><span>Configuration</span></a>
-    <a href="#families" data-p="families"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c0-4 2-6 6-6 1 0 2 .2 2.700.6C9 15.500 8 17.500 8 20zM22 20c0-4-2-6-6-6s-6 2-6 6z"/></svg><span>Families</span></a>
-    <a href="#groups" data-p="groups"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="9" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M2 18c0-3 2-4.500 4-4.500s4 1.500 4 4.500zM8 18c0-3 2-5 4-5s4 2 4 5zM14 18c0-3 2-4.500 4-4.500s4 1.500 4 4.500z"/></svg><span>Groups</span></a>
-    <a href="#meds" data-p="meds"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/></svg><span>Medications</span></a>
-    <a href="#note" data-p="note"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zm3 9h7v1.500H9zm0 3.500h5V17H9z"/></svg><span>Notes</span></a>
-    <a href="#billing" data-p="billing"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v6H4zm0 8h16v8H4z"/></svg><span>Billing</span></a>
-    <a href="#reports" data-p="reports"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V10h3v10zm5.500 0V4h3v16zM16 20v-7h3v7z"/></svg><span>Reports</span></a>
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-bottom:1px solid #4a4a4d"><b style="width:28px;height:28px;border-radius:6px;background:#015598;color:#fff;display:grid;place-items:center;font-size:13px;flex:none">PI</b><span style="font-size:13px;font-weight:700;white-space:nowrap">Project Impact</span></div>
+    <a href="#home" data-p="home" title="Home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18L14 8l-4 6-2-3z"/></svg><span>Home</span></a>
+    <a href="#beds" data-p="beds" title="Placements"><svg class="i" viewBox="0 0 24 24"><path d="M3 18V6h2v7h14a3 3 0 013 3v2h-2v-2H5v2zm5-6a2 2 0 110-4 2 2 0 010 4z"/></svg><span>Placements</span></a>
+    <a href="#timeline" data-p="timeline" title="Clients"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zM16 14c3 0 6 1.5 6 5h-4c0-2-1-3.5-2-5z"/></svg><span>Clients</span></a>
+    <a href="#services" data-p="services" title="Services"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.500h16v3H4zM4 16h10v3H4z"/></svg><span>Services</span></a>
+    <a href="#forms" data-p="forms" title="Forms"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zm4 4v2h8V8zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg><span>Forms</span></a>
+    <a href="#families" data-p="families" title="Families"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c0-4 2-6 6-6 1 0 2 .2 2.700.6C9 15.500 8 17.500 8 20zM22 20c0-4-2-6-6-6s-6 2-6 6z"/></svg><span>Families</span></a>
+    <a href="#groups" data-p="groups" title="Groups"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="9" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M2 18c0-3 2-4.500 4-4.500s4 1.500 4 4.500zM8 18c0-3 2-5 4-5s4 2 4 5zM14 18c0-3 2-4.500 4-4.500s4 1.500 4 4.500z"/></svg><span>Groups</span></a>
+    <a href="#meds" data-p="meds" title="Medications"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/></svg><span>Medications</span></a>
+    <a href="#note" data-p="note" title="Notes"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zm3 9h7v1.500H9zm0 3.500h5V17H9z"/></svg><span>Notes</span></a>
+    <a href="#reports" data-p="reports" title="Reports"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V10h3v10zm5.500 0V4h3v16zM16 20v-7h3v7z"/></svg><span>Reports</span></a>
+    <a href="#safetyplan" data-p="safetyplan" title="Safety Plans"><svg class="i" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4zm-2 16l-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9l-8 8z"/></svg><span>Safety Plans</span></a>
+    <a href="#projectsafe" data-p="projectsafe" title="Project SAFE"><svg class="i" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Project SAFE</span></a>
     <div class="grow"></div>
+    <a href="#config" data-p="config" title="Configuration"><svg class="i" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm-1-6h2l.5 3 2 1 2.700-1.500 1.400 1.400L18 8.500l1 2 3 .5v2l-3 .5-1 2 1.600 2.600-1.400 1.400-2.700-1.500-2 1-.5 3h-2l-.5-3-2-1-2.700 1.500-1.400-1.400L6 15.500l-1-2-3-.5v-2l3-.5 1-2L4.400 5.400 5.800 4l2.700 1.500 2-1z"/></svg><span>Configuration</span></a>
     <button class="col" id="col"><svg class="s" viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg><span>Collapse</span></button>
   </aside>
 
@@ -617,7 +666,7 @@ body.so header.top,body.so #side{display:none}
         </div>
         <div class="ekav" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.500"/><path d="M3 21c0-4.500 4-7 9-7s9 2.500 9 7z"/></svg></div>
       </div>
-      <div class="ctabs" id="ctabs"><button>Plan</button><button class="on" data-k="tl">Timeline</button><button data-k="face">Face sheet</button><button>Profile</button><button>Family</button><button>Household</button><button>Schedule</button><button>Placement</button><button>Contact info</button><button data-k="msgs">Messages</button><button>Stays</button><button>Programs</button><button>Health</button><button>Funding</button><button>Account</button><button>Documents</button><button>School</button></div>
+      <div class="ctabs" id="ctabs"><button>Plan</button><button class="on" data-k="tl">Timeline</button><button data-k="face">Face sheet</button><button>Profile</button><button>Family</button><button>Household</button><button>Schedule</button><button>Placement</button><button>Contact info</button><button data-k="msgs">Messages</button><button>Stays</button><button>Programs</button><button>Health</button><button>Funding</button><button>Account</button><button>Documents</button><button>School</button><button data-k="homevisits">Home Visits</button><button data-k="contactlog">Contact Log</button><button data-k="staffmsg">Staff Messages</button></div>
       <div class="a-sec on" id="k-tl"><div class="info">&#9432; Displaying relevant data from 06/12/2025 to 12/12/2027</div>
       <div class="tlw"><div class="etl" id="tlg"></div></div></div>
       
@@ -766,6 +815,50 @@ body.so header.top,body.so #side{display:none}
   </div>
 </div></div>
 
+<!-- KX:HOME VISITS -->
+<div class="kx-pane a-sec" id="k-homevisits"><div class="kx">
+  <div class="kx-note">&#9432; Home Visits. Check in when you arrive, check out when you leave. Sample data only.</div>
+  <div class="kx-bar"><b>Visits for Jordan C.</b><span class="kx-sp"></span><button type="button" class="kx-primary" id="hvNew">+ NEW VISIT</button></div>
+  <div class="kx-wrap"><table class="cp-g" id="hvGrid"><thead><tr><th>Date</th><th>Time</th><th>Family Contact</th><th>Staff</th><th>Location</th><th>Status</th><th></th></tr></thead>
+  <tbody id="hvRows"></tbody></table></div>
+</div></div>
+
+<!-- KX:CONTACT LOG -->
+<div class="kx-pane a-sec" id="k-contactlog"><div class="kx">
+  <div class="kx-note">&#9432; Contact &amp; Engagement Log. Phone calls, video meetings, in-person visits and journal entries. Sample data only.</div>
+  <div class="kx-bar"><b>Contact Log for Jordan C.</b><span class="kx-sp"></span><button type="button" class="kx-primary" id="clNew">+ NEW ENTRY</button></div>
+  <div class="kx-wrap"><table class="cp-g" id="clGrid"><thead><tr><th>Date</th><th>Type</th><th>Who Was Present</th><th>Duration</th><th>Notes</th></tr></thead>
+  <tbody id="clRows"></tbody></table></div>
+</div></div>
+
+<!-- KX:STAFF MESSAGES -->
+<div class="kx-pane a-sec" id="k-staffmsg"><div class="kx">
+  <div class="kx-note">&#9432; Staff Messages. Secure communication between staff and parents/guardians. All messages are encrypted and logged. Sample data only.</div>
+  <div class="kx-bar"><b>Staff &#8596; Parent Messages</b><span class="kx-sp"></span>
+    <select id="smContact" style="border:1px solid #ccc;padding:4px 8px;font:inherit"><option>Dana Carter (Mother)</option><option>Lee Carter (Aunt)</option><option>Ms. Grant (DCS caseworker)</option></select>
+  </div>
+  <div id="smThread" style="padding:10px 12px;min-height:200px;background:#f7f7f7;border:1px solid #ddd;margin-bottom:8px">
+    <div style="margin-bottom:10px"><span style="background:#015598;color:#fff;padding:3px 8px;border-radius:10px 10px 10px 0;font-size:11px;display:inline-block;max-width:80%"><b>Dana Carter</b><br>Hi, can we move Saturday's visit to 2 PM? (sample)</span><div style="font-size:9px;color:#888;margin-top:2px">12/10/2026 3:15 PM</div></div>
+    <div style="margin-bottom:10px;text-align:right"><span style="background:#E8F1F8;color:#222;padding:3px 8px;border-radius:10px 10px 0 10px;font-size:11px;display:inline-block;max-width:80%"><b>Ms. Ortiz (staff)</b><br>That works. I'll update the schedule. (sample)</span><div style="font-size:9px;color:#888;margin-top:2px">12/10/2026 3:22 PM</div></div>
+    <div style="margin-bottom:10px"><span style="background:#015598;color:#fff;padding:3px 8px;border-radius:10px 10px 10px 0;font-size:11px;display:inline-block;max-width:80%"><b>Dana Carter</b><br>Thank you! Also, Jordan mentioned wanting to call me Wednesday evening. Is that okay? (sample)</span><div style="font-size:9px;color:#888;margin-top:2px">12/10/2026 3:25 PM</div></div>
+    <div style="margin-bottom:10px;text-align:right"><span style="background:#E8F1F8;color:#222;padding:3px 8px;border-radius:10px 10px 0 10px;font-size:11px;display:inline-block;max-width:80%"><b>Ms. Ortiz (staff)</b><br>Absolutely. I'll set it up for 6 PM. (sample)</span><div style="font-size:9px;color:#888;margin-top:2px">12/10/2026 3:30 PM</div></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <input id="smBox" type="text" placeholder="Type a message..." style="flex:1;border:1px solid #ccc;padding:6px 10px;font:inherit;border-radius:3px" aria-label="Type a message">
+    <button type="button" class="kx-primary" id="smSend">SEND</button>
+  </div>
+  <div style="margin-top:8px;font-size:10px;color:#888">&#128274; All messages are encrypted and logged. Sent as <b>Ms. Ortiz (staff)</b>.</div>
+  <div style="margin-top:14px;border-top:1px solid #ddd;padding-top:10px">
+    <div class="kx-bar"><b>Automated Prompts</b></div>
+    <div style="font-size:11px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span>&#128344; <b>Visit Reminder</b> — sent 24 hours before a scheduled visit</span><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked> On</label></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span>&#128203; <b>Form Due</b> — sent when a form needs parent signature</span><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked> On</label></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span>&#128222; <b>Check-in Reminder</b> — weekly check-in prompt to parent</span><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"> On</label></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>&#127881; <b>Positive Update</b> — sent when staff logs a positive caring update</span><label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked> On</label></div>
+    </div>
+  </div>
+</div></div>
+
 <div class="a-sec" id="k-face"><div class="info">&#9432; Face sheet. Remember to click the blue Save button after making edits.</div>
         <div class="af">
           <div class="abox"><h4>Identity</h4><dl><dt>Full name</dt><dd>Jordan Carter</dd><dt>ID</dt><dd>PI-1001</dd><dt>Date of birth</dt><dd>Apr 18, 2012 (age 14)</dd><dt>Sex</dt><dd>Male</dd><dt>Height</dt><dd>5 ft 6 in</dd><dt>Weight</dt><dd>125 lb</dd><dt>Hair / eyes</dt><dd>Black, short / Brown</dd><dt>Marks</dt><dd>Small scar on left eyebrow</dd></dl></div>
@@ -798,15 +891,83 @@ body.so header.top,body.so #side{display:none}
       </div></div>
     </section>
 
-    <!-- ===== NOTE ===== -->
+    <!-- ===== NOTE (with templates) ===== -->
     <section id="p-note">
-      <div class="a-pad"><div class="pn">
-        <div class="nhead"><span class="kn">Jordan C. (PI-1001)</span><span style="color:#666;font-size:12px">12/12/2026 4:20 PM · Shift note</span><span style="flex:1"></span><button class="lk">&#9998; Sign</button><button class="lk">&#9993; Send</button><button class="lk" style="color:#E8791B">&times;</button></div>
-        <div class="nsec"><b>Date &amp; time</b><div class="in"><span>12/12/2026</span><span>4:00 PM</span><span>to 4:30 PM</span><span>Status: Not ready</span></div></div>
-        <div class="nsec"><b>Participants</b><div class="in"><span class="chip">Jordan C.</span><span class="chip">Ms. Ortiz (staff)</span></div></div>
-        <div class="nsec"><b>Note type</b><div class="in">Shift note</div></div>
-        <div class="nsec"><b>Notes</b><div><textarea aria-label="Note text">Sample note text. Jordan finished homework, ate dinner, and joined the house meeting. No concerns this shift.</textarea><div style="margin-top:8px"><button class="bo">ADD PROGRESS NOTE</button></div></div></div>
-        <div class="afoot"><button class="lk" style="margin-right:auto">&#10003; Save and add another</button><button class="bw">CANCEL</button><button class="bb">SAVE</button></div>
+      <div class="a-pad">
+        <!-- Template picker -->
+        <div class="pn"><h3>Visit Notes / Case Updates <span class="g">Select a template, then fill in the prompts</span></h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #E6E6E6">
+          <button class="bb vnTpl on" data-tpl="shift">Shift Note</button>
+          <button class="bb vnTpl" data-tpl="homevisit" style="background:#4CAF50;border-color:#4CAF50">Home Visit</button>
+          <button class="bb vnTpl" data-tpl="family" style="background:#1E9BB0;border-color:#1E9BB0">Family Meeting</button>
+          <button class="bb vnTpl" data-tpl="services" style="background:#E8791B;border-color:#E8791B">Services Provided</button>
+          <button class="bb vnTpl" data-tpl="case" style="background:#7B5EA7;border-color:#7B5EA7">Case Update</button>
+        </div>
+
+        <!-- Note header -->
+        <div class="nhead"><span class="kn">Jordan C. (PI-1001)</span><span style="color:#666;font-size:12px" id="vnDate">12/12/2026 4:20 PM</span><span style="flex:1"></span><button class="lk" id="vnSign">&#9998; Sign</button><button class="lk">&#9993; Send</button></div>
+
+        <!-- Common fields -->
+        <div class="nsec"><b>Date &amp; time</b><div class="in"><span>12/12/2026</span><span>4:00 PM</span><span>to 4:30 PM</span><span id="vnStatus">Status: Not ready</span></div></div>
+        <div class="nsec"><b>Participants</b><div class="in"><span class="chip">Jordan C.</span><span class="chip">Ms. Ortiz (staff)</span><input id="vnAddPart" placeholder="+ Add participant" style="border:0;outline:0;font:inherit;min-width:100px;flex:1"></div></div>
+        <div class="nsec"><b>Note type</b><div class="in" id="vnType">Shift note</div></div>
+
+        <!-- Template: Shift Note (default) -->
+        <div class="vnSec on" data-for="shift">
+          <div class="nsec"><b>Notes</b><div><textarea aria-label="Shift note text" class="vnArea">Sample note text. Jordan finished homework, ate dinner, and joined the house meeting. No concerns this shift.</textarea></div></div>
+        </div>
+
+        <!-- Template: Home Visit -->
+        <div class="vnSec" data-for="homevisit">
+          <div class="nsec"><b>Visit location</b><div><input class="vnIn" placeholder="Address or location name" value="Carter home, 45 Sample Ave" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit"></div></div>
+          <div class="nsec"><b>Who was present</b><div><input class="vnIn" placeholder="Names of everyone present" value="Dana Carter (Mother), Jordan, Ms. Ortiz" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit"></div></div>
+          <div class="nsec"><b>Purpose of visit</b><div><textarea aria-label="Purpose" class="vnArea">Scheduled monthly home visit to assess the home environment and check in with the family (sample).</textarea></div></div>
+          <div class="nsec"><b>Observations</b><div><textarea aria-label="Observations" class="vnArea">Home was clean and organized. Jordan's room had school supplies visible. Mom appeared engaged and asked about school progress (sample).</textarea></div></div>
+          <div class="nsec"><b style="color:#C0392B">Risk increased?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnRisk" value="no" checked> No</label><label><input type="radio" name="vnRisk" value="yes"> Yes</label><input id="vnRiskNote" placeholder="If yes, describe..." style="flex:1;border:1px solid #ccc;padding:4px 8px;font:inherit;display:none"></div></div>
+          <div class="nsec"><b style="color:#2E8A20">Protective factors improved?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnProt" value="no"> No</label><label><input type="radio" name="vnProt" value="yes" checked> Yes</label><input id="vnProtNote" placeholder="Describe improvement..." value="Mom is engaging more with school updates and attending visits consistently (sample)" style="flex:1;border:1px solid #ccc;padding:4px 8px;font:inherit"></div></div>
+          <div class="nsec"><b style="color:#E8791B">Follow up needed?</b><div><label><input type="checkbox" id="vnFollowUp" checked> Yes, follow up needed</label><input id="vnFollowNote" placeholder="What needs follow up?" value="Schedule next home visit for January; confirm school meeting date with counselor (sample)" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit;margin-top:4px"></div></div>
+        </div>
+
+        <!-- Template: Family Meeting -->
+        <div class="vnSec" data-for="family">
+          <div class="nsec"><b>Meeting type</b><div><select style="border:1px solid #ccc;padding:4px 8px;font:inherit"><option>Family team meeting</option><option>Court-ordered visit</option><option>Permanency planning</option><option>Reunification review</option><option>Other</option></select></div></div>
+          <div class="nsec"><b>Attendees</b><div><input class="vnIn" placeholder="All attendees" value="Dana Carter, Lee Carter, Ms. Reed, Ms. Ortiz, Ms. Grant (DCS)" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit"></div></div>
+          <div class="nsec"><b>Discussion summary</b><div><textarea aria-label="Discussion" class="vnArea">Reviewed Jordan's school progress and family visit schedule. Mom wants to increase visits to weekly. DCS caseworker supports the plan (sample).</textarea></div></div>
+          <div class="nsec"><b>Decisions made</b><div><textarea aria-label="Decisions" class="vnArea">Increase visits from bi-weekly to weekly starting January. Mom to attend next school conference (sample).</textarea></div></div>
+          <div class="nsec"><b style="color:#E8791B">Follow up needed?</b><div><label><input type="checkbox" checked> Yes, follow up needed</label><input placeholder="What needs follow up?" value="Update visit schedule in the system; notify school of increased family involvement (sample)" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit;margin-top:4px"></div></div>
+        </div>
+
+        <!-- Template: Services Provided -->
+        <div class="vnSec" data-for="services">
+          <div class="nsec"><b>Service type</b><div><select style="border:1px solid #ccc;padding:4px 8px;font:inherit"><option>Counseling</option><option>Tutoring</option><option>Life skills training</option><option>Recreational therapy</option><option>Family therapy</option><option>Medical appointment</option><option>Other</option></select></div></div>
+          <div class="nsec"><b>Provider</b><div><input class="vnIn" placeholder="Who provided the service" value="Ms. Reed (case manager)" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit"></div></div>
+          <div class="nsec"><b>Service details</b><div><textarea aria-label="Service details" class="vnArea">Individual counseling session focused on coping strategies for school stress. Jordan engaged well and practiced breathing techniques (sample).</textarea></div></div>
+          <div class="nsec"><b>Outcome / response</b><div><textarea aria-label="Outcome" class="vnArea">Jordan was receptive and said the techniques helped. Will continue weekly sessions (sample).</textarea></div></div>
+          <div class="nsec"><b style="color:#C0392B">Risk increased?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnSvcRisk" value="no" checked> No</label><label><input type="radio" name="vnSvcRisk" value="yes"> Yes</label></div></div>
+          <div class="nsec"><b style="color:#2E8A20">Protective factors improved?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnSvcProt" value="no"> No</label><label><input type="radio" name="vnSvcProt" value="yes" checked> Yes</label></div></div>
+        </div>
+
+        <!-- Template: Case Update -->
+        <div class="vnSec" data-for="case">
+          <div class="nsec"><b>Update type</b><div><select style="border:1px solid #ccc;padding:4px 8px;font:inherit"><option>Routine case update</option><option>Court update</option><option>Placement change</option><option>Incident follow-up</option><option>Permanency update</option><option>Other</option></select></div></div>
+          <div class="nsec"><b>Summary</b><div><textarea aria-label="Case update" class="vnArea">Jordan continues to adjust well. School attendance has improved to 95% this month. No behavioral incidents reported (sample).</textarea></div></div>
+          <div class="nsec"><b style="color:#C0392B">Risk increased?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnCaseRisk" value="no" checked> No</label><label><input type="radio" name="vnCaseRisk" value="yes"> Yes</label></div></div>
+          <div class="nsec"><b style="color:#2E8A20">Protective factors improved?</b><div style="display:flex;gap:12px;align-items:center"><label><input type="radio" name="vnCaseProt" value="no"> No</label><label><input type="radio" name="vnCaseProt" value="yes" checked> Yes</label></div></div>
+          <div class="nsec"><b style="color:#E8791B">Follow up needed?</b><div><label><input type="checkbox"> Yes, follow up needed</label><input placeholder="What needs follow up?" style="width:100%;border:1px solid #ccc;padding:4px 8px;font:inherit;margin-top:4px"></div></div>
+        </div>
+
+        <!-- Completed notes list -->
+        <div style="padding:10px 12px;border-top:1px solid #E6E6E6;background:#F7F7F7">
+          <b style="font-size:11px;color:#015598">RECENT NOTES</b>
+          <div style="font-size:11px;margin-top:6px">
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #E6E6E6"><span><b>12/11/2026</b> — Shift note · Ms. Ortiz · <span style="color:#2E8A20">Signed</span></span><button class="lk">VIEW</button></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #E6E6E6"><span><b>12/10/2026</b> — Home Visit · Ms. Reed · <span style="color:#2E8A20">Signed</span></span><button class="lk">VIEW</button></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #E6E6E6"><span><b>12/08/2026</b> — Services Provided · Ms. Ortiz · <span style="color:#E8791B">Unsigned</span></span><button class="lk">VIEW</button></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0"><span><b>12/05/2026</b> — Family Meeting · Ms. Reed · <span style="color:#2E8A20">Signed</span></span><button class="lk">VIEW</button></div>
+          </div>
+        </div>
+
+        <div class="afoot"><button class="lk" style="margin-right:auto">&#10003; Save and add another</button><button class="bw">CANCEL</button><button class="bb" id="vnSave">SAVE</button></div>
       </div></div>
     </section>
 
@@ -929,6 +1090,29 @@ body.so header.top,body.so #side{display:none}
       </div>
     </section>
 
+
+    <!-- ================= SAFETY PLAN TRACKING ================= -->
+    <section id="p-safetyplan"><div class="rp">
+      <div class="kx-note" style="background:#e3eef8;color:#345;text-align:center;padding:5px 10px;margin-bottom:10px">&#9432; Safety Plan Tracking. Monitor active safety plans, tasks, compliance and review notes. Sample data only.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#fff;border:1px solid #d8d8d8">
+        <label style="display:flex;gap:5px;align-items:center;font-size:11px;cursor:pointer"><input type="radio" name="spView" value="plan" checked> <b>Active Safety Plan</b></label>
+        <label style="display:flex;gap:5px;align-items:center;font-size:11px;cursor:pointer"><input type="radio" name="spView" value="tasks"> <b>Tasks &amp; Responsibilities</b></label>
+        <label style="display:flex;gap:5px;align-items:center;font-size:11px;cursor:pointer"><input type="radio" name="spView" value="evidence"> <b>Evidence of Compliance</b></label>
+        <label style="display:flex;gap:5px;align-items:center;font-size:11px;cursor:pointer"><input type="radio" name="spView" value="notes"> <b>Progress Notes</b></label>
+      </div>
+      <div id="spContent"></div>
+    </div></section>
+
+
+    <!-- ================= PROJECT SAFE ================= -->
+    <section id="p-projectsafe"><div class="rp">
+      <div style="background:#015598;color:#fff;padding:12px 14px;margin-bottom:10px;text-align:center">
+        <div style="font-size:16px;font-weight:700;letter-spacing:.5px">PROJECT SAFE</div>
+        <div style="font-size:11px;margin-top:2px;opacity:.85">Surrounded And Focused on keeping families safe &amp; prevention</div>
+      </div>
+      <div id="psContent"></div>
+    </div></section>
+
   </main>
 </div>
 
@@ -1011,7 +1195,7 @@ body.so header.top,body.so #side{display:none}
   /* ===== extra screens (layout A) ===== */
   (function(){
     var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-    var BUILT={msgs:1,tl:1,face:1,episodes:1,enroll:1,health:1,funding:1,account:1,sched:1,school:1,household:1,placement:1,plan:1,profile:1,family:1,contact:1,docs:1},KT={msgs:'msgs',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'},KEY={'Messages':'msgs','Stays':'episodes','Programs':'enroll','Health':'health','Funding':'funding','Account':'account','Schedule':'sched','School':'school','Household':'household','Placement':'placement','Plan':'plan','Profile':'profile','Family':'family','Contact info':'contact','Contacts and visits':'contact','Documents':'docs'},HASH={msgs:'msgs',tl:'timeline',face:'face',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs'}; function tab(k){ $$('#ctabs button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
+    var BUILT={msgs:1,tl:1,face:1,episodes:1,enroll:1,health:1,funding:1,account:1,sched:1,school:1,household:1,placement:1,plan:1,profile:1,family:1,contact:1,docs:1,homevisits:1,contactlog:1,staffmsg:1},KT={msgs:'msgs',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs',homevisits:'homevisits',contactlog:'contactlog',staffmsg:'staffmsg'},KEY={'Messages':'msgs','Stays':'episodes','Programs':'enroll','Health':'health','Funding':'funding','Account':'account','Schedule':'sched','School':'school','Household':'household','Placement':'placement','Plan':'plan','Profile':'profile','Family':'family','Contact info':'contact','Contacts and visits':'contact','Documents':'docs','Home Visits':'homevisits','Contact Log':'contactlog','Staff Messages':'staffmsg'},HASH={msgs:'msgs',tl:'timeline',face:'face',episodes:'episodes',enroll:'enroll',health:'health',funding:'funding',account:'account',sched:'sched',school:'school',household:'household',placement:'placement',plan:'plan',profile:'profile',family:'family',contact:'contact',docs:'docs',homevisits:'homevisits',contactlog:'contactlog',staffmsg:'staffmsg'}; function tab(k){ $$('#ctabs button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});
       $$('.a-sec').forEach(function(x){x.classList.remove('on')}); var t=$('#k-'+(BUILT[k]?k:'other')); if(t) t.classList.add('on'); }
     $$('#ctabs button').forEach(function(b){ if(!b.dataset.k) b.dataset.k=KEY[b.textContent.trim()]||'x'; b.addEventListener('click',function(){ var k=b.dataset.k; if(HASH[k]){ if(location.hash==='#'+HASH[k]) tab(k); else location.hash='#'+HASH[k]; }  }); });
     function sync(){ var h=(location.hash||'#home').slice(1);
@@ -1094,9 +1278,10 @@ body.so header.top,body.so #side{display:none}
     function say(el){var o=ov(); if(!o)return; document.getElementById('nbt').textContent=label(el)+' is not built yet in this test version.'; o.classList.add('on'); var b=o.querySelector('button'); if(b)b.focus()}
     window.addEventListener('click',function(){mo.takeRecords();changed=false;H=location.hash},true);
     document.addEventListener('click',function(e){
-      var t=e.target; if(!t.closest)return; if(t.closest('.nb-ov'))return;
+      var t=e.target; if(!t.closest)return; if(t.closest('.nb-ov,.wt-tip,.wt-overlay,.wt-spot,.help-panel,.mm-ov,.kx-ov'))return;
       var el=t.closest('button,a,[role=button],.pl,.ekrest,svg'); if(!el)return;
       if(el.closest('label,.fm-tg'))return;
+      if(el.closest('#k-homevisits,#k-contactlog,#k-staffmsg,#p-safetyplan,#p-projectsafe,#p-note,.vnTpl,[data-hva],[data-tpl],.cp-tabs,.cp-sec,.kx-primary,.rp-btn,.kx-link,.kx-secondary'))return;
       var side=el.closest('#side a'); if(side){var nm=side.textContent.trim(); if(NOTBUILT[nm]){e.preventDefault();say(side)} return}
       if(el.tagName==='A'&&el.dataset.p)return;if(el.classList.contains('on'))return;
       if(el.tagName==='A'&&el.getAttribute('href')&&el.getAttribute('href').charAt(0)==='#'&&el.getAttribute('href')!==H)return;
@@ -1482,7 +1667,7 @@ body.so header.top,body.so #side{display:none}
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function go(h){location.hash='#'+h}
   function on(sel,h){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){if(location.hash==='#'+h)b.classList.toggle('sel');else go(h)})}
-  on('.tb[title="Downloads"]','downloads');on('.tb[title="Help"]','help');on('.user','prefs');on('.out','signedout');
+  on('.tb[title="Downloads"]','downloads');on('.user','prefs');on('.out','signedout');
   addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='i'||e.key==='I')){e.preventDefault();go('inbox')}});
   function so(){document.body.classList.toggle('so',location.hash==='#signedout')}addEventListener('hashchange',so);so();
   /* downloads */
@@ -1999,6 +2184,518 @@ body.so header.top,body.so #side{display:none}
       else alert(s.getAttribute('data-msoon')+' is not built yet.');
     }
   });
+})();
+
+/* ===== HOME VISITS + CONTACT LOG + STAFF MESSAGES (kid file tabs) ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function toast(t){var te=$('.kx-toast');if(!te)return;te.textContent=t;te.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){te.classList.remove('on')},2800)}
+  var m=function(){return window.__mm};
+
+  /* ---- Home Visits ---- */
+  var HV=[
+    {d:'12/19/2026',t:'2:00 PM',who:'Dana Carter (Mother)',staff:'Ms. Reed',loc:'Carter home, 45 Sample Ave',st:'Scheduled',cin:'',cout:'',left:''},
+    {d:'12/15/2026',t:'10:00 AM',who:'Lee Carter (Aunt)',staff:'Ms. Ortiz',loc:'Group home office',st:'Checked In',cin:'10:03 AM',cout:'',left:''},
+    {d:'12/10/2026',t:'3:00 PM',who:'Dana Carter (Mother)',staff:'Ms. Ortiz',loc:'Carter home, 45 Sample Ave',st:'Completed',cin:'3:02 PM',cout:'4:15 PM',left:'Mom (Dana Carter)'},
+    {d:'12/05/2026',t:'11:00 AM',who:'Ms. Grant (DCS)',staff:'Ms. Reed',loc:'DCS office (sample)',st:'Completed',cin:'11:05 AM',cout:'12:00 PM',left:'DCS caseworker (Ms. Grant)'}
+  ];
+  function drawHV(){
+    var el=$('#hvRows');if(!el)return;
+    el.innerHTML=HV.map(function(v,i){
+      var btn='';
+      if(v.st==='Scheduled') btn='<button type="button" class="kx-primary" data-hva="in" data-i="'+i+'">CHECK IN</button>';
+      else if(v.st==='Checked In') btn='<button type="button" class="kx-primary" data-hva="out" data-i="'+i+'">CHECK OUT</button>';
+      else btn='<span style="color:#2E8A20">&#10003;</span>';
+      return '<tr><td>'+v.d+'</td><td>'+v.t+'</td><td>'+esc(v.who)+'</td><td>'+esc(v.staff)+'</td><td>'+esc(v.loc)+'</td><td><b>'+(v.st==='Checked In'?'<span style="color:#E8791B">'+v.st+' ('+v.cin+')</span>':v.st==='Completed'?'<span style="color:#2E8A20">'+v.st+'</span>':v.st)+'</b></td><td>'+btn+'</td></tr>'
+    }).join('');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-hva]');if(!b)return;var i=+b.dataset.i,v=HV[i];
+    if(b.dataset.hva==='in'){var now=new Date();v.cin=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});v.st='Checked In';toast('Checked in at '+v.cin);drawHV()}
+    else if(b.dataset.hva==='out'){m().open('<h3>Check Out</h3><p>Checking out from visit with <b>'+esc(v.who)+'</b></p><label>Who was the child left with? (required)</label><input id="hvLeft"><p class="mm-err" id="hvErr"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="hvGo">CHECK OUT</button></div>');
+      m().box.querySelector('#hvGo').onclick=function(){var lw=m().box.querySelector('#hvLeft').value.trim();if(!lw){m().box.querySelector('#hvErr').textContent='This field is required.';return}var now=new Date();v.cout=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});v.left=lw;v.st='Completed';m().close();toast('Checked out at '+v.cout);drawHV()}}
+  });
+  if($('#hvNew'))$('#hvNew').addEventListener('click',function(){
+    m().open('<h3>Schedule a Home Visit</h3><label>Date (required)</label><input id="hvD" placeholder="MM/DD/YYYY"><label>Time</label><input id="hvT" placeholder="2:00 PM"><label>Family Contact</label><input id="hvW" placeholder="Dana Carter (Mother)"><label>Location</label><input id="hvL" placeholder="Carter home"><p class="mm-err" id="hvErr"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="hvSave">SAVE</button></div>');
+    m().box.querySelector('#hvSave').onclick=function(){var d=m().box.querySelector('#hvD').value.trim();if(!d){m().box.querySelector('#hvErr').textContent='Date is required.';return}HV.unshift({d:d,t:m().box.querySelector('#hvT').value.trim()||'TBD',who:m().box.querySelector('#hvW').value.trim()||'(not set)',staff:'Ms. Ortiz',loc:m().box.querySelector('#hvL').value.trim()||'(not set)',st:'Scheduled',cin:'',cout:'',left:''});m().close();toast('Visit scheduled');drawHV()}
+  });
+  drawHV();
+
+  /* ---- Contact Log ---- */
+  var CL=[
+    {d:'12/12/2026',type:'Phone Call',who:'Dana Carter, Ms. Ortiz',dur:'15 min',note:'Mom called to confirm Saturday visit time (sample)'},
+    {d:'12/10/2026',type:'Video Call / Zoom',who:'Ms. Grant (DCS), Ms. Reed, Ms. Ortiz',dur:'45 min',note:'Case review meeting (sample)'},
+    {d:'12/08/2026',type:'In-Person',who:'Lee Carter (Aunt), Jordan, Ms. Ortiz',dur:'30 min',note:'Aunt brought school supplies and visited with Jordan (sample)'},
+    {d:'12/05/2026',type:'Journal Entry',who:'Ms. Ortiz',dur:'\u2014',note:'Jordan had a good week. Completed homework every day (sample)'},
+    {d:'12/01/2026',type:'Phone Call',who:'School counselor, Ms. Reed',dur:'20 min',note:'Counselor reported improved attendance this month (sample)'}
+  ];
+  function drawCL(){
+    var el=$('#clRows');if(!el)return;
+    el.innerHTML=CL.map(function(c){return '<tr><td>'+c.d+'</td><td>'+esc(c.type)+'</td><td>'+esc(c.who)+'</td><td>'+c.dur+'</td><td>'+esc(c.note)+'</td></tr>'}).join('');
+  }
+  if($('#clNew'))$('#clNew').addEventListener('click',function(){
+    m().open('<h3>New Contact Log Entry</h3><label>Date (required)</label><input id="clD" placeholder="MM/DD/YYYY"><label>Type (required)</label><select id="clT"><option>Phone Call</option><option>Video Call / Zoom</option><option>In-Person</option><option>Journal Entry</option></select><label>Who Was Present</label><input id="clW" placeholder="Names of people present"><label>Duration</label><input id="clDur" placeholder="15 min"><label>Notes</label><textarea id="clN" style="width:100%;min-height:60px;border:1px solid #999;font:inherit;padding:4px"></textarea><p class="mm-err" id="clErr"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="clSave">SAVE</button></div>');
+    m().box.querySelector('#clSave').onclick=function(){var d=m().box.querySelector('#clD').value.trim(),t=m().box.querySelector('#clT').value;if(!d){m().box.querySelector('#clErr').textContent='Date is required.';return}CL.unshift({d:d,type:t,who:m().box.querySelector('#clW').value.trim()||'(not recorded)',dur:m().box.querySelector('#clDur').value.trim()||'\u2014',note:m().box.querySelector('#clN').value.trim()});m().close();toast('Entry added');drawCL()}
+  });
+  drawCL();
+
+  /* ---- Staff Messages send ---- */
+  if($('#smSend'))$('#smSend').addEventListener('click',function(){
+    var box=$('#smBox'),txt=box.value.trim();if(!txt)return;
+    var thread=$('#smThread');
+    var now=new Date();var ts=('0'+(now.getMonth()+1)).slice(-2)+'/'+('0'+now.getDate()).slice(-2)+'/'+now.getFullYear()+' '+now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    thread.insertAdjacentHTML('beforeend','<div style="margin-bottom:10px;text-align:right"><span style="background:#E8F1F8;color:#222;padding:3px 8px;border-radius:10px 10px 0 10px;font-size:11px;display:inline-block;max-width:80%"><b>Ms. Ortiz (staff)</b><br>'+esc(txt)+'</span><div style="font-size:9px;color:#888;margin-top:2px">'+ts+'</div></div>');
+    box.value='';thread.scrollTop=thread.scrollHeight;toast('Message sent')});
+})();
+
+/* ===== SAFETY PLAN TRACKING ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function toast(t){var te=$('.kx-toast');if(!te)return;te.textContent=t;te.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){te.classList.remove('on')},2800)}
+  var plans=[
+    {kid:'Jordan C. (PI-1001)',date:'11/15/2026',review:'02/15/2027',status:'Active',summary:'Routine safety plan. No acute concerns. Focus on bedtime routine and school attendance.'},
+    {kid:'Maya B. (PI-1007)',date:'10/01/2026',review:'01/01/2027',status:'Active',summary:'Family reunification track. Weekly visits with mother. Monitoring adjustment to placement.'},
+    {kid:'Devon H. (PI-1004)',date:'09/20/2026',review:'12/20/2026',status:'Review Due',summary:'Behavioral support plan. Counseling twice weekly. School attendance improving.'}
+  ];
+  var tasks=[
+    {task:'Weekly check-in with Jordan',owner:'Ms. Ortiz',due:'12/19/2026',status:'In Progress',notes:'On track, no issues'},
+    {task:'School meeting for Devon',owner:'Mr. Bell',due:'12/17/2026',status:'Not Started',notes:'Scheduled with counselor'},
+    {task:'Family visit report - Maya',owner:'Ms. Reed',due:'12/20/2026',status:'In Progress',notes:'Awaiting mom\'s availability'},
+    {task:'Safety plan review - Devon',owner:'Ms. Ortiz',due:'12/20/2026',status:'Not Started',notes:'Plan review due this month'},
+    {task:'Update emergency contacts',owner:'Ms. Reed',due:'12/31/2026',status:'Complete',notes:'All contacts verified'}
+  ];
+  var evidence=[
+    {item:'CPR Certification - Ms. Ortiz',type:'Certificate',date:'11/01/2026',by:'Ms. Ortiz',link:'View'},
+    {item:'Fire drill log - December',type:'Log',date:'12/05/2026',by:'Mr. Bell',link:'View'},
+    {item:'Medication training - Ms. Reed',type:'Training',date:'10/15/2026',by:'Admin',link:'View'},
+    {item:'Background check - Mr. Bell',type:'Certificate',date:'09/01/2026',by:'Admin',link:'View'}
+  ];
+  var notes=[
+    {date:'12/10/2026',reviewer:'Ms. Ortiz',kid:'Jordan C.',note:'Reviewed safety plan with Jordan. No changes needed. He reports feeling safe and comfortable. Next review in February.'},
+    {date:'12/05/2026',reviewer:'Ms. Reed',kid:'Maya B.',note:'Mid-month check. Maya adjusting well. Family visits going smoothly. No safety concerns.'},
+    {date:'11/28/2026',reviewer:'Ms. Ortiz',kid:'Devon H.',note:'Safety plan update. Devon had a rough week at school. Added daily check-in with school counselor to plan.'}
+  ];
+  function draw(){
+    var v=($$('input[name=spView]:checked')[0]||{}).value||'plan',h='';
+    if(v==='plan'){
+      h='<div class="rp-box"><h4>Active Safety Plans</h4><div class="rp-pad"><div class="rp-wr"><table class="rp-t"><thead><tr><th>Kid</th><th>Plan Date</th><th>Next Review</th><th>Status</th><th>Summary</th></tr></thead><tbody>';
+      h+=plans.map(function(p){var stc=p.status==='Active'?'color:#2E8A20;font-weight:700':'color:#E8791B;font-weight:700';return '<tr><td>'+esc(p.kid)+'</td><td>'+p.date+'</td><td>'+p.review+'</td><td style="'+stc+'">'+p.status+'</td><td style="max-width:240px">'+esc(p.summary)+'</td></tr>'}).join('');
+      h+='</tbody></table></div></div></div>';
+    } else if(v==='tasks'){
+      h='<div class="rp-box"><h4>Tasks &amp; Responsibilities</h4><div class="rp-pad"><div style="margin-bottom:8px"><button type="button" class="rp-btn" id="spAddTask">+ ADD TASK</button></div><div class="rp-wr"><table class="rp-t"><thead><tr><th>Task</th><th>Owner</th><th>Due Date</th><th>Status</th><th>Notes</th></tr></thead><tbody>';
+      h+=tasks.map(function(t){var stc=t.status==='Complete'?'color:#2E8A20;font-weight:700':(t.status==='In Progress'?'color:#E8791B;font-weight:700':'color:#666');return '<tr><td>'+esc(t.task)+'</td><td>'+esc(t.owner)+'</td><td>'+t.due+'</td><td style="'+stc+'">'+t.status+'</td><td>'+esc(t.notes)+'</td></tr>'}).join('');
+      h+='</tbody></table></div></div></div>';
+    } else if(v==='evidence'){
+      h='<div class="rp-box"><h4>Evidence of Compliance</h4><div class="rp-pad"><div style="margin-bottom:8px"><button type="button" class="rp-btn" id="spAddEv">+ ADD EVIDENCE</button></div><div class="rp-wr"><table class="rp-t"><thead><tr><th>Item</th><th>Type</th><th>Date</th><th>Uploaded By</th><th></th></tr></thead><tbody>';
+      h+=evidence.map(function(e){return '<tr><td>'+esc(e.item)+'</td><td><span class="rp-ok" style="display:inline;padding:2px 8px">'+e.type+'</span></td><td>'+e.date+'</td><td>'+esc(e.by)+'</td><td><button type="button" class="lnk">'+e.link+'</button></td></tr>'}).join('');
+      h+='</tbody></table></div></div></div>';
+    } else {
+      h='<div class="rp-box"><h4>Safety Plan Review Notes</h4><div class="rp-pad"><div style="margin-bottom:8px"><button type="button" class="rp-btn" id="spAddNote">+ ADD REVIEW NOTE</button></div>';
+      h+=notes.map(function(n){return '<div style="border:1px solid #d8d8d8;padding:8px 10px;margin-bottom:8px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#666"><span><b style="color:#015598">'+esc(n.reviewer)+'</b> reviewed <b>'+esc(n.kid)+'</b></span><span>'+n.date+'</span></div><p style="margin:4px 0 0">'+esc(n.note)+'</p></div>'}).join('');
+      h+='</div></div>';
+    }
+    $('#spContent').innerHTML=h;
+  }
+  $$('input[name=spView]').forEach(function(r){r.addEventListener('change',draw)});
+  $('#spContent').addEventListener('click',function(e){
+    var b=e.target.closest('#spAddTask');
+    if(b){var m=window.__mm;m.open('<h3>Add Task</h3><div class="rp-f"><label>Task *</label><input id="spT"></div><div class="rp-f"><label>Owner *</label><select id="spO"><option>Ms. Ortiz</option><option>Mr. Bell</option><option>Ms. Reed</option></select></div><div class="rp-f"><label>Due Date *</label><input id="spD" placeholder="MM/DD/YYYY"></div><div class="rp-f"><label>Notes</label><input id="spN"></div><p class="mm-err" id="spE"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="spSaveT">SAVE</button></div>');
+      m.box.querySelector('#spSaveT').onclick=function(){var t=m.box.querySelector('#spT').value.trim(),d=m.box.querySelector('#spD').value.trim();if(!t||!d){m.box.querySelector('#spE').textContent='Task and Due Date are required.';return}tasks.unshift({task:t,owner:m.box.querySelector('#spO').value,due:d,status:'Not Started',notes:m.box.querySelector('#spN').value});m.close();draw();toast('Task added (sample)')};return}
+    var b2=e.target.closest('#spAddEv');
+    if(b2){var m=window.__mm;m.open('<h3>Add Evidence</h3><div class="rp-f"><label>Item description *</label><input id="spEI"></div><div class="rp-f"><label>Type *</label><select id="spET"><option>Certificate</option><option>Training</option><option>Log</option></select></div><div class="rp-f"><label>Date *</label><input id="spED" placeholder="MM/DD/YYYY"></div><p class="mm-err" id="spEE"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="spSaveE">SAVE</button></div>');
+      m.box.querySelector('#spSaveE').onclick=function(){var i=m.box.querySelector('#spEI').value.trim(),d=m.box.querySelector('#spED').value.trim();if(!i||!d){m.box.querySelector('#spEE').textContent='Item and Date are required.';return}evidence.unshift({item:i,type:m.box.querySelector('#spET').value,date:d,by:'Ms. Ortiz',link:'View'});m.close();draw();toast('Evidence added (sample)')};return}
+    var b3=e.target.closest('#spAddNote');
+    if(b3){var m=window.__mm;m.open('<h3>Add Review Note</h3><div class="rp-f"><label>Kid *</label><select id="spNK"><option>Jordan C.</option><option>Maya B.</option><option>Devon H.</option></select></div><div class="rp-f"><label>Note *</label><textarea id="spNN" style="width:100%;min-height:60px;border:1px solid #ccc;padding:4px;font:inherit;resize:vertical"></textarea></div><p class="mm-err" id="spNE"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="spSaveN">SAVE</button></div>');
+      m.box.querySelector('#spSaveN').onclick=function(){var n=m.box.querySelector('#spNN').value.trim();if(!n){m.box.querySelector('#spNE').textContent='Note is required.';return}notes.unshift({date:'12/12/2026',reviewer:'Ms. Ortiz',kid:m.box.querySelector('#spNK').value,note:n});m.close();draw();toast('Review note added (sample)')};return}
+    if(e.target.closest('.lnk')){toast('File viewer is not built yet (test version)')}
+  });
+  draw();
+})();
+
+/* (Staff Messaging JS removed — now handled in kid file tab above) */
+
+/* ===== PROJECT SAFE ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function toast(t){var te=$('.kx-toast');if(!te)return;te.textContent=t;te.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){te.classList.remove('on')},2800)}
+  var updates=[
+    {kid:'Jordan C.',date:'12/11/2026',cat:'School',text:'Jordan got a B+ on his science project! He worked really hard on it and was proud to show it to the house.',by:'Ms. Ortiz'},
+    {kid:'Maya B.',date:'12/10/2026',cat:'Social Skills',text:'Maya helped a younger kid with homework without being asked. She\'s really coming out of her shell.',by:'Ms. Reed'},
+    {kid:'Devon H.',date:'12/09/2026',cat:'Family',text:'Devon had a great phone call with his aunt. They planned his holiday visit together.',by:'Mr. Bell'},
+    {kid:'Jordan C.',date:'12/08/2026',cat:'Behavior',text:'Jordan handled a disagreement with a housemate calmly using the strategies from counseling. Big progress!',by:'Ms. Ortiz'}
+  ];
+  var CATS=['School','Social Skills','Family','Behavior','Health','Life Skills','Achievement'];
+  function draw(){
+    var h='';
+    /* Prevention Dashboard */
+    h+='<div class="rp-box" style="margin-bottom:10px"><h4>Prevention Dashboard</h4><div class="rp-pad"><div style="display:flex;flex-wrap:wrap;gap:8px">';
+    var kpi=[['Active Families','8','#015598'],['Visits This Month','12','#2E8A20'],['Safety Plans Current','5 of 6','#E8791B'],['Follow-ups Completed','14','#015598']];
+    h+=kpi.map(function(k){return '<div style="flex:1 1 120px;border:1px solid #d8d8d8;padding:10px;background:#fff;text-align:center"><b style="display:block;font-size:22px;color:'+k[2]+'">'+k[1]+'</b><span style="font-size:10px;color:#666">'+k[0]+'</span></div>'}).join('');
+    h+='</div></div></div>';
+    /* Positive Caring Updates */
+    h+='<div class="rp-box" style="margin-bottom:10px"><h4>Positive Caring Updates</h4><div class="rp-pad">';
+    h+='<div style="margin-bottom:8px"><button type="button" class="rp-btn" id="psAddUp">+ ADD UPDATE</button></div>';
+    h+=updates.map(function(u){
+      return '<div style="border:1px solid #d8d8d8;padding:8px 10px;margin-bottom:8px;background:#fff;border-left:4px solid #2E8A20"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="font-size:10px"><b style="color:#015598">'+esc(u.kid)+'</b> &middot; <span style="background:#DDEBD6;color:#2E6A22;padding:1px 8px;border-radius:999px">'+esc(u.cat)+'</span></span><span style="font-size:10px;color:#666">'+u.date+' by '+esc(u.by)+'</span></div><p style="margin:4px 0 0">'+esc(u.text)+'</p></div>'
+    }).join('');
+    h+='</div></div>';
+    /* Guided Updates */
+    h+='<div class="rp-box"><h4>Guided Updates</h4><div class="rp-pad">';
+    h+='<p style="font-size:10px;color:#666;margin:0 0 8px">Use this form to enter structured updates. They appear in Positive Caring Updates and are shared with the family portal.</p>';
+    h+='<div class="rp-row"><div class="rp-f"><label>Kid *</label><select id="psKid"><option>Jordan C. (PI-1001)</option><option>Maya B. (PI-1007)</option><option>Devon H. (PI-1004)</option></select></div><div class="rp-f"><label>Category *</label><select id="psCat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div></div>';
+    h+='<div class="rp-f" style="margin-top:4px"><label>What positive thing happened? *</label><textarea id="psText" style="width:100%;min-height:60px;border:1px solid #ccc;padding:4px;font:inherit;resize:vertical" placeholder="Describe the positive behavior, achievement, or milestone..."></textarea></div>';
+    h+='<p class="rp-err" id="psErr"></p>';
+    h+='<div style="margin-top:8px"><button type="button" class="rp-btn" id="psSubmit">SUBMIT GUIDED UPDATE</button></div>';
+    h+='</div></div>';
+    $('#psContent').innerHTML=h;
+  }
+  $('#psContent').addEventListener('click',function(e){
+    if(e.target.closest('#psSubmit')){
+      var t=$('#psText').value.trim();if(!t){$('#psErr').textContent='Please describe what happened.';return}
+      $('#psErr').textContent='';
+      var kid=$('#psKid').value.replace(/ \(.*$/,'');
+      updates.unshift({kid:kid,date:'12/12/2026',cat:$('#psCat').value,text:t,by:'Ms. Ortiz'});
+      draw();toast('Guided update submitted (sample)');
+    }
+    if(e.target.closest('#psAddUp')){
+      var m=window.__mm;m.open('<h3>Add Positive Update</h3><div class="rp-f"><label>Kid *</label><select id="psK2"><option>Jordan C.</option><option>Maya B.</option><option>Devon H.</option></select></div><div class="rp-f"><label>Category *</label><select id="psC2">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div><div class="rp-f"><label>What happened? *</label><textarea id="psT2" style="width:100%;min-height:60px;border:1px solid #ccc;padding:4px;font:inherit;resize:vertical"></textarea></div><p class="mm-err" id="psE2"></p><div class="mm-foot"><button type="button" data-c="1">CANCEL</button><button type="button" class="p" id="psSave2">SAVE</button></div>');
+      m.box.querySelector('#psSave2').onclick=function(){var t=m.box.querySelector('#psT2').value.trim();if(!t){m.box.querySelector('#psE2').textContent='Please describe what happened.';return}updates.unshift({kid:m.box.querySelector('#psK2').value,date:'12/12/2026',cat:m.box.querySelector('#psC2').value,text:t,by:'Ms. Ortiz'});m.close();draw();toast('Update added (sample)')};
+    }
+  });
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var NAMES={shift:'Shift note',homevisit:'Home Visit',family:'Family Meeting',services:'Services Provided','case':'Case Update'};
+  $$('.vnTpl').forEach(function(b){b.addEventListener('click',function(){
+    $$('.vnTpl').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    $$('.vnSec').forEach(function(x){x.classList.remove('on')});
+    var sec=$('.vnSec[data-for="'+b.dataset.tpl+'"]');if(sec)sec.classList.add('on');
+    $('#vnType').textContent=NAMES[b.dataset.tpl]||b.dataset.tpl;
+  })});
+  /* toggle risk/follow-up detail fields */
+  $$('input[name=vnRisk]').forEach(function(r){r.addEventListener('change',function(){$('#vnRiskNote').style.display=r.value==='yes'?'':'none'})});
+  /* save */
+  if($('#vnSave'))$('#vnSave').addEventListener('click',function(){
+    var te=$('.kx-toast');if(te){te.textContent='Note saved (test version, nothing is stored)';te.classList.add('on');clearTimeout(window._vnT);window._vnT=setTimeout(function(){te.classList.remove('on')},2800)}
+  });
+})();
+</script>
+
+<!-- ===== Help Panel ===== -->
+<div class="help-panel" id="helpPanel">
+  <div class="help-head"><h3>&#9432; Help</h3><input class="help-search" id="helpQ" placeholder="Search guides..." aria-label="Search help guides"><button class="help-x" id="helpX" aria-label="Close help">&times;</button></div>
+  <div class="help-body" id="helpBody"></div>
+</div>
+<div class="wt-overlay" id="wtOv"></div>
+<div class="wt-spot" id="wtSpot" style="display:none"></div>
+<div class="wt-tip" id="wtTip" style="display:none"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+var GUIDES=[
+{title:'How to check in to a Home Visit',page:'homevisits',category:'Home Visits',steps:[
+  {text:'Click "Clients" in the sidebar to open a kid\'s file.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Scroll the tab bar and click "Home Visits".',sel:'#ctabs button[data-k="homevisits"]'},
+  {text:'Find the visit you want and click the blue "CHECK IN" button.',sel:'[data-hva="in"]'},
+  {text:'The system records your check-in time automatically.',sel:'#hvGrid'}
+]},
+{title:'How to check out of a Home Visit',page:'homevisits',category:'Home Visits',steps:[
+  {text:'In the Home Visits tab, find a visit that shows "Checked In".',sel:'#hvGrid',nav:'#timeline'},
+  {text:'Click the "CHECK OUT" button next to that visit.',sel:'[data-hva="out"]'},
+  {text:'In the popup, type who the child was left with and click CHECK OUT.',sel:'.mm-box'}
+]},
+{title:'How to create a visit note using a template',page:'note',category:'Visit Notes',steps:[
+  {text:'Click "Notes" in the sidebar.',sel:'a[data-p="note"]',nav:'#note'},
+  {text:'Choose a template at the top: Shift Note, Home Visit, Family Meeting, Services Provided, or Case Update.',sel:'.vnTpl[data-tpl="homevisit"]'},
+  {text:'Fill in the prompted fields \u2014 each template has different sections.',sel:'.vnSec.on'},
+  {text:'Check the Risk, Protective Factors, and Follow Up sections at the bottom.',sel:'.vnSec.on'},
+  {text:'Click SAVE when done.',sel:'#vnSave'}
+]},
+{title:'Select prompt: Home Visit template',page:'note',category:'Visit Notes',steps:[
+  {text:'Click "Notes" in the sidebar.',sel:'a[data-p="note"]',nav:'#note'},
+  {text:'Click the green "Home Visit" template button.',sel:'.vnTpl[data-tpl="homevisit"]'},
+  {text:'Fill in visit location, who was present, purpose, and observations.',sel:'.vnSec[data-for="homevisit"]'}
+]},
+{title:'Select prompt: Family Meeting template',page:'note',category:'Visit Notes',steps:[
+  {text:'Click "Notes" in the sidebar.',sel:'a[data-p="note"]',nav:'#note'},
+  {text:'Click the teal "Family Meeting" template button.',sel:'.vnTpl[data-tpl="family"]'},
+  {text:'Fill in meeting type, attendees, discussion summary, and decisions.',sel:'.vnSec[data-for="family"]'}
+]},
+{title:'Select prompt: Services Provided template',page:'note',category:'Visit Notes',steps:[
+  {text:'Click "Notes" in the sidebar.',sel:'a[data-p="note"]',nav:'#note'},
+  {text:'Click the orange "Services Provided" template button.',sel:'.vnTpl[data-tpl="services"]'},
+  {text:'Fill in service type, provider, details, and outcome.',sel:'.vnSec[data-for="services"]'}
+]},
+{title:'Mark Risk Increased on a note',page:'note',category:'Visit Notes',steps:[
+  {text:'Open any note template that has a Risk section (Home Visit, Services, or Case Update).',sel:'.vnTpl[data-tpl="homevisit"]',nav:'#note'},
+  {text:'Find the red "Risk increased?" section and select "Yes".',sel:'input[name="vnRisk"]'},
+  {text:'Describe what changed in the text box that appears.',sel:'#vnRiskNote'}
+]},
+{title:'Mark Protective Factors Improved',page:'note',category:'Visit Notes',steps:[
+  {text:'Open any note template that has a Protective Factors section.',sel:'.vnTpl[data-tpl="homevisit"]',nav:'#note'},
+  {text:'Find the green "Protective factors improved?" section and select "Yes".',sel:'input[name="vnProt"]'},
+  {text:'Describe the improvement in the text box.',sel:'#vnProtNote'}
+]},
+{title:'Mark Follow Up Needed',page:'note',category:'Visit Notes',steps:[
+  {text:'Open any note template that has a Follow Up section (Home Visit, Family Meeting, or Case Update).',sel:'.vnTpl[data-tpl="homevisit"]',nav:'#note'},
+  {text:'Check the "Yes, follow up needed" checkbox.',sel:'#vnFollowUp'},
+  {text:'Describe what needs follow up in the text box below.',sel:'#vnFollowNote'}
+]},
+{title:'How to log a phone call',page:'contactlog',category:'Contact Log',steps:[
+  {text:'Click "Clients" in the sidebar.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Click the "Contact Log" tab in the kid\'s file.',sel:'#ctabs button[data-k="contactlog"]'},
+  {text:'Click "+ NEW ENTRY".',sel:'#clNew'},
+  {text:'Set the Type to "Phone Call", fill in who was present and notes, then click SAVE.',sel:'.mm-box'}
+]},
+{title:'How to log a Video/Zoom call',page:'contactlog',category:'Contact Log',steps:[
+  {text:'Click "Clients" then the "Contact Log" tab.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Click "+ NEW ENTRY".',sel:'#clNew'},
+  {text:'Set the Type to "Video Call / Zoom", fill in attendees and notes, then click SAVE.',sel:'.mm-box'}
+]},
+{title:'How to log an in-person contact',page:'contactlog',category:'Contact Log',steps:[
+  {text:'Click "Clients" then the "Contact Log" tab.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Click "+ NEW ENTRY".',sel:'#clNew'},
+  {text:'Set the Type to "In-Person", fill in who was present and notes, then click SAVE.',sel:'.mm-box'}
+]},
+{title:'How to upload a document',page:'docs',category:'Attachments',steps:[
+  {text:'Click "Clients" in the sidebar to open a kid\'s file.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Click the "Documents" tab.',sel:'#ctabs button[data-k="docs"]'},
+  {text:'Click the blue "UPLOAD" button.',sel:'#kxUp'},
+  {text:'Fill in the file name, description, category and date, then click UPLOAD.',sel:'.kx-box'}
+]},
+{title:'How to upload medical records',page:'docs',category:'Attachments',steps:[
+  {text:'Go to Clients \u2192 Documents tab.',sel:'#ctabs button[data-k="docs"]',nav:'#timeline'},
+  {text:'Click "UPLOAD".',sel:'#kxUp'},
+  {text:'Set the Category to "Medical" and fill in the details, then click UPLOAD.',sel:'.kx-box'}
+]},
+{title:'How to upload pictures',page:'docs',category:'Attachments',steps:[
+  {text:'Go to Clients \u2192 Documents tab.',sel:'#ctabs button[data-k="docs"]',nav:'#timeline'},
+  {text:'Click "UPLOAD".',sel:'#kxUp'},
+  {text:'Set the Category to "Profile" for a photo. After uploading, you can set it as the child\'s profile image.',sel:'.kx-box'}
+]},
+{title:'How to filter and find attachments',page:'docs',category:'Attachments',steps:[
+  {text:'Go to Clients \u2192 Documents tab.',sel:'#ctabs button[data-k="docs"]',nav:'#timeline'},
+  {text:'Type in the filter box to search by name.',sel:'#kxFilter'},
+  {text:'Click the column headers (Name, Category, Document date) to sort.',sel:'.kx-sort'}
+]},
+{title:'View active safety plan overview',page:'safetyplan',category:'Safety Plans',steps:[
+  {text:'Click "Safety Plans" in the sidebar.',sel:'a[data-p="safetyplan"]',nav:'#safetyplan'},
+  {text:'The first radio button "Active Safety Plans" should already be selected. This shows all active plans.',sel:'#p-safetyplan'}
+]},
+{title:'Manage tasks and responsibilities',page:'safetyplan',category:'Safety Plans',steps:[
+  {text:'Click "Safety Plans" in the sidebar.',sel:'a[data-p="safetyplan"]',nav:'#safetyplan'},
+  {text:'Select the "Tasks & Responsibilities" radio button.',sel:'#p-safetyplan input[value="tasks"]'},
+  {text:'View tasks with owners, due dates, and status. Click "+ ADD TASK" to add a new one.',sel:'#p-safetyplan'}
+]},
+{title:'Log evidence of compliance',page:'safetyplan',category:'Safety Plans',steps:[
+  {text:'Click "Safety Plans" in the sidebar.',sel:'a[data-p="safetyplan"]',nav:'#safetyplan'},
+  {text:'Select the "Evidence of Compliance" radio button.',sel:'#p-safetyplan input[value="evidence"]'},
+  {text:'View certificates and logs. Click "+ ADD EVIDENCE" to upload new compliance records.',sel:'#p-safetyplan'}
+]},
+{title:'Write a safety plan review note',page:'safetyplan',category:'Safety Plans',steps:[
+  {text:'Click "Safety Plans" in the sidebar.',sel:'a[data-p="safetyplan"]',nav:'#safetyplan'},
+  {text:'Select the "Progress Notes" radio button.',sel:'#p-safetyplan input[value="notes"]'},
+  {text:'Click "+ ADD NOTE" to write a new safety plan review note.',sel:'#p-safetyplan'}
+]},
+{title:'Send a secure message',page:'staffmsg',category:'Secured Communication',steps:[
+  {text:'Click "Clients" in the sidebar.',sel:'a[data-p="timeline"]',nav:'#timeline'},
+  {text:'Click the "Staff Messages" tab.',sel:'#ctabs button[data-k="staffmsg"]'},
+  {text:'Pick a contact from the dropdown at the top.',sel:'#smContact'},
+  {text:'Type your message in the text box and click SEND.',sel:'#smSend'},
+  {text:'All messages are encrypted and logged automatically.',sel:'#k-staffmsg'}
+]},
+{title:'View message history',page:'staffmsg',category:'Secured Communication',steps:[
+  {text:'Go to Clients \u2192 Staff Messages tab.',sel:'#ctabs button[data-k="staffmsg"]',nav:'#timeline'},
+  {text:'Select a contact from the dropdown to see the conversation thread.',sel:'#smContact'},
+  {text:'Scroll through the message bubbles to read the history.',sel:'#smThread'}
+]},
+{title:'How automated prompts work',page:'staffmsg',category:'Secured Communication',steps:[
+  {text:'Go to Clients \u2192 Staff Messages tab.',sel:'#ctabs button[data-k="staffmsg"]',nav:'#timeline'},
+  {text:'Scroll down to the "Automated Prompts" section.',sel:'#k-staffmsg'},
+  {text:'Toggle prompts on or off: Visit Reminder, Form Due, Check-in Reminder, Positive Update.',sel:'#k-staffmsg'},
+  {text:'When enabled, these messages are sent automatically to parents at the right time.',sel:'#k-staffmsg'}
+]},
+{title:'Post a positive caring update',page:'projectsafe',category:'Project SAFE',steps:[
+  {text:'Click "Project SAFE" in the sidebar.',sel:'a[data-p="projectsafe"]',nav:'#projectsafe'},
+  {text:'Scroll to the "Positive Caring Updates" section.',sel:'#p-projectsafe'},
+  {text:'Click "+ ADD UPDATE" to post a new positive update about a child.',sel:'#p-projectsafe'}
+]},
+{title:'Use guided prevention tools',page:'projectsafe',category:'Project SAFE',steps:[
+  {text:'Click "Project SAFE" in the sidebar.',sel:'a[data-p="projectsafe"]',nav:'#projectsafe'},
+  {text:'Scroll to the "Guided Updates" section.',sel:'#p-projectsafe'},
+  {text:'Select a child, choose a category, write your update, and click SUBMIT.',sel:'#p-projectsafe'}
+]}
+];
+
+var POPULAR=['How to create a visit note using a template','How to check in to a Home Visit','Send a secure message','How to upload a document','View active safety plan overview'];
+var panel=$('#helpPanel'),body=$('#helpBody'),qbox=$('#helpQ');
+
+/* detect current page */
+function curPage(){
+  var h=(location.hash||'#home').slice(1);
+  /* check kid file active tab */
+  var at=$('#ctabs button.on');
+  if(at&&at.dataset.k&&$('#p-timeline.on,#p-timeline')){
+    var sec=$('.a-sec.on');if(sec){var id=sec.id.replace('k-','');if(id&&id!=='tl')return id}}
+  if(h==='timeline')return 'tl';
+  return h;
+}
+
+/* render guides */
+function render(){
+  var q=(qbox.value||'').toLowerCase().trim(),pg=curPage();
+  var matched=[],rest=[];
+  GUIDES.forEach(function(g,i){
+    var hit=!q||g.title.toLowerCase().indexOf(q)>-1||g.category.toLowerCase().indexOf(q)>-1;
+    if(!hit)return;
+    if(g.page===pg)matched.push(g);else rest.push(g);
+  });
+  var list=matched.concat(rest);
+  if(!list.length&&!q){list=GUIDES.filter(function(g){return POPULAR.indexOf(g.title)>-1})}
+  if(!list.length){body.innerHTML='<div class="help-empty">No guides match your search.</div>';return}
+
+  var html='',lastCat='';
+  if(!matched.length&&!q) html+='<div class="help-pop">Popular guides \u2014 navigate to a screen to see its guides first.</div>';
+  else if(matched.length&&!q) html+='<div class="help-pop">Showing guides for this screen. Scroll down for all guides.</div>';
+
+  list.forEach(function(g,i){
+    var idx=GUIDES.indexOf(g);
+    if(g.category!==lastCat){html+='<div class="help-cat">'+esc(g.category)+'</div>';lastCat=g.category}
+    html+='<div class="help-item"><div class="help-title">'+esc(g.title)+'</div><div class="help-btns"><button class="help-btn steps" data-g="'+idx+'">Show steps</button><button class="help-btn walk" data-g="'+idx+'">Walk me through</button></div><ol class="help-steps" id="hs-'+idx+'">'+g.steps.map(function(s){return '<li class="help-step">'+esc(s.text)+'</li>'}).join('')+'</ol></div>';
+  });
+  body.innerHTML=html;
+}
+
+/* toggle panel */
+function open(){panel.classList.add('open');render();qbox.focus()}
+function close(){panel.classList.remove('open');qbox.value=''}
+
+/* hijack the ? button */
+var helpBtn=$('.tb[title="Help"]');
+if(helpBtn){
+  helpBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();panel.classList.contains('open')?close():open()});
+  /* remove old href behavior */
+  helpBtn.removeAttribute('href');
+}
+$('#helpX').addEventListener('click',close);
+qbox.addEventListener('input',render);
+
+/* show steps toggle */
+body.addEventListener('click',function(e){
+  var sb=e.target.closest('.help-btn.steps');
+  if(sb){var ol=$('#hs-'+sb.dataset.g);if(ol)ol.classList.toggle('open');return}
+  var wb=e.target.closest('.help-btn.walk');
+  if(wb){startWalk(+wb.dataset.g);return}
+});
+
+/* close panel on outside click */
+document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==helpBtn&&!helpBtn.contains(e.target)&&panel.classList.contains('open'))close()});
+
+/* ===== Walkthrough engine ===== */
+var spot=$('#wtSpot'),tip=$('#wtTip'),ov=$('#wtOv');
+var wg=null,wi=0;
+
+function startWalk(gi){
+  close(); /* close help panel */
+  wg=GUIDES[gi];wi=0;
+  ov.style.display='block';
+  spot.style.display='block';
+  tip.style.display='block';
+  showStep();
+}
+
+function endWalk(){
+  wg=null;wi=0;
+  ov.style.display='none';
+  spot.style.display='none';
+  tip.style.display='none';
+}
+
+function showStep(){
+  if(!wg||wi>=wg.steps.length){endWalk();return}
+  var s=wg.steps[wi];
+
+  /* navigate if needed */
+  if(s.nav&&location.hash!==s.nav){
+    location.hash=s.nav;
+    setTimeout(function(){positionStep(s)},350);
+  } else {
+    /* if it's a kid-file tab, click the tab */
+    if(s.sel&&s.sel.indexOf('#ctabs button')===0){
+      var tb=$(s.sel);if(tb)tb.click();
+      setTimeout(function(){positionStep(s)},200);
+    } else {
+      positionStep(s);
+    }
+  }
+}
+
+function positionStep(s){
+  var el=s.sel?$(s.sel):null;
+  var pad=8;
+  var r;
+  if(el){
+    el.scrollIntoView&&el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+    /* wait a beat for scroll to settle */
+    setTimeout(function(){
+      r=el.getBoundingClientRect();
+      placeSpot(r,pad);
+      placeTip(r,s);
+    },150);
+  } else {
+    /* no element — center spotlight */
+    var cx=window.innerWidth/2,cy=window.innerHeight/2;
+    r={left:cx-60,top:cy-30,width:120,height:60,right:cx+60,bottom:cy+30};
+    placeSpot(r,pad);
+    placeTip(r,s);
+  }
+}
+
+function placeSpot(r,pad){
+  spot.style.left=(r.left-pad)+'px';
+  spot.style.top=(r.top-pad)+'px';
+  spot.style.width=(r.width+pad*2)+'px';
+  spot.style.height=(r.height+pad*2)+'px';
+}
+
+function placeTip(r,s){
+  var total=wg.steps.length;
+  var isLast=wi===total-1;
+  tip.innerHTML='<p class="wt-text">'+esc(s.text)+'</p><div class="wt-nav"><span class="wt-counter">Step '+(wi+1)+' of '+total+'</span><button class="wt-exit" id="wtExit">Exit</button>'+(isLast?'<button class="wt-next" id="wtDone">Done</button>':'<button class="wt-next" id="wtNext">Next &rarr;</button>')+'</div>';
+
+  /* position: prefer below, fall back to above */
+  var below=r.bottom+20;
+  var above=r.top-tip.offsetHeight-20;
+  tip.classList.remove('above','below');
+  if(below+tip.offsetHeight<window.innerHeight){
+    tip.style.top=below+'px';
+    tip.classList.add('below');
+  } else {
+    tip.style.top=Math.max(10,above)+'px';
+    tip.classList.add('above');
+  }
+  /* horizontal: align left edge with spotlight, clamped */
+  var lf=Math.max(10,Math.min(r.left,window.innerWidth-tip.offsetWidth-10));
+  tip.style.left=lf+'px';
+}
+
+/* tip button handlers */
+document.addEventListener('click',function(e){
+  if(e.target.id==='wtNext'||e.target.id==='wtDone'){wi++;showStep();return}
+  if(e.target.id==='wtExit'){endWalk();return}
+});
+/* Escape to exit */
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(wg)endWalk();else if(panel.classList.contains('open'))close()}});
+
 })();
 </script>
 </body>
