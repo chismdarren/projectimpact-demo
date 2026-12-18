@@ -1666,7 +1666,8 @@ body.so header.top,body.so #side{display:none}
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function go(h){location.hash='#'+h}
   function on(sel,h){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){if(location.hash==='#'+h)b.classList.toggle('sel');else go(h)})}
-  on('.tb[title="Downloads"]','downloads');on('.user','prefs');on('.out','signedout');
+  on('.tb[title="Downloads"]','downloads');on('.user','prefs');
+  var outBtn=document.querySelector('.out');if(outBtn)outBtn.addEventListener('click',function(){location.href='index.html#staff-login'});
   addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='i'||e.key==='I')){e.preventDefault();go('inbox')}});
   function so(){document.body.classList.toggle('so',location.hash==='#signedout')}addEventListener('hashchange',so);so();
   /* downloads */
